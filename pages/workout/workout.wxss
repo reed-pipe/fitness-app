@@ -1,0 +1,1184 @@
+/**
+ * 铁血训练 - 训练页面样式
+ */
+
+.page {
+  min-height: 100vh;
+  padding: var(--spacing-lg);
+  padding-bottom: 180rpx;
+  background: var(--color-bg);
+}
+
+/* ===== 训练头部 ===== */
+.workout-header {
+  margin-bottom: var(--spacing-lg);
+}
+
+.workout-header__main {
+  text-align: center;
+  padding: var(--spacing-md) 0;
+}
+
+.workout-timer .label {
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.workout-title__input {
+  font-size: 36rpx;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.workout-stats {
+  display: flex;
+  justify-content: space-around;
+  padding-top: var(--spacing-lg);
+  border-top: 2rpx solid var(--color-divider);
+  margin-top: var(--spacing-lg);
+}
+
+.workout-stat {
+  text-align: center;
+}
+
+.workout-stat .num {
+  display: block;
+}
+
+.workout-stat .label {
+  display: block;
+  margin-top: 4rpx;
+}
+
+/* ===== 休息计时器 ===== */
+.rest-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.rest-overlay--show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rest-modal {
+  width: 80%;
+  max-width: 600rpx;
+  text-align: center;
+  padding: var(--spacing-xl);
+}
+
+.rest-modal__title {
+  display: block;
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-md);
+}
+
+.rest-modal__time {
+  display: block;
+  margin-bottom: var(--spacing-lg);
+}
+
+.rest-modal .progress {
+  margin-bottom: var(--spacing-xl);
+}
+
+.rest-modal__actions {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+/* ===== 呼吸引导 ===== */
+.breath-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: var(--spacing-lg) 0;
+}
+
+.breath-circle {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: rgba(255, 107, 44, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-md);
+  transition: transform 4s ease-in-out, background 0.3s;
+}
+
+.breath-inner {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+  transition: transform 4s ease-in-out, opacity 0.3s;
+}
+
+/* 吸气 - 扩大 */
+.breath-circle--inhale {
+  transform: scale(1.5);
+  background: rgba(255, 107, 44, 0.15);
+}
+
+.breath-circle--inhale .breath-inner {
+  transform: scale(1.2);
+}
+
+/* 屏息 - 保持 */
+.breath-circle--hold {
+  transform: scale(1.5);
+  background: rgba(76, 175, 80, 0.15);
+}
+
+.breath-circle--hold .breath-inner {
+  background: var(--color-success);
+  transform: scale(1.2);
+}
+
+/* 呼气 - 缩小 */
+.breath-circle--exhale {
+  transform: scale(1);
+  background: rgba(100, 149, 237, 0.15);
+}
+
+.breath-circle--exhale .breath-inner {
+  background: #6495ED;
+  transform: scale(0.8);
+}
+
+.breath-text {
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  letter-spacing: 4rpx;
+}
+
+/* ===== 动作卡片 ===== */
+.exercise-list {
+  margin-bottom: var(--spacing-lg);
+}
+
+.exercise-card {
+  margin-bottom: var(--spacing-md);
+}
+
+.exercise-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2rpx solid var(--color-divider);
+  margin-bottom: var(--spacing-md);
+}
+
+.exercise-card__name {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-right: var(--spacing-sm);
+}
+
+.exercise-card__info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.exercise-card__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+/* ===== 超级组 ===== */
+.superset-badge {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: linear-gradient(135deg, #FFE082 0%, #FFCC80 100%);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.superset-badge__icon {
+  font-size: 28rpx;
+  margin-right: var(--spacing-xs);
+}
+
+.superset-badge__text {
+  flex: 1;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #E65100;
+}
+
+.superset-badge__cancel {
+  padding: 4rpx 16rpx;
+  background: rgba(255,255,255,0.8);
+  border-radius: var(--radius-full);
+  font-size: 20rpx;
+  color: #E65100;
+}
+
+/* ===== 组数列表 ===== */
+.set-list {
+  margin-bottom: var(--spacing-md);
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-sm) 0;
+  position: relative;
+  transition: background 0.3s ease;
+}
+
+.set-row--header {
+  border-bottom: 2rpx solid var(--color-divider);
+  padding-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+}
+
+.set-row--done {
+  background: linear-gradient(90deg, var(--color-success-light) 0%, transparent 100%);
+  border-radius: var(--radius-md);
+}
+
+.set-row--done::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4rpx;
+  height: 60%;
+  background: var(--color-success);
+  border-radius: var(--radius-full);
+}
+
+/* ===== 组完成动画 ===== */
+.set-row--animating {
+  animation: setCompleteFlash 0.6s ease-out;
+}
+
+@keyframes setCompleteFlash {
+  0% {
+    transform: scale(1);
+    background: var(--color-bg-card);
+  }
+  20% {
+    transform: scale(1.02);
+    background: rgba(76, 175, 80, 0.25);
+  }
+  50% {
+    transform: scale(1.01);
+    background: rgba(76, 175, 80, 0.15);
+  }
+  100% {
+    transform: scale(1);
+    background: linear-gradient(90deg, var(--color-success-light) 0%, transparent 100%);
+  }
+}
+
+/* ===== PR突破行样式 ===== */
+.set-row--pr {
+  background: linear-gradient(90deg, rgba(255, 215, 0, 0.2) 0%, transparent 100%) !important;
+}
+
+.set-row--pr::before {
+  background: #FFD700 !important;
+}
+
+.pr-badge-inline {
+  position: absolute;
+  right: -8rpx;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.pr-badge-inline__icon {
+  font-size: 32rpx;
+  animation: prPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes prPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.set-col {
+  text-align: center;
+}
+
+.set-col--num {
+  width: 60rpx;
+  color: var(--color-text-secondary);
+}
+
+.set-col--weight-group {
+  flex: 1.5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+.set-col--reps {
+  flex: 1;
+  margin: 0 8rpx;
+}
+
+.set-col--check {
+  width: 70rpx;
+}
+
+.weight-adj-btn {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-input);
+  border: none;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.weight-adj-btn:active {
+  background: var(--color-primary-light);
+}
+
+.set-input {
+  background: var(--color-bg-input);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm);
+  font-size: 32rpx;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.set-input--weight {
+  width: 120rpx;
+  flex-shrink: 0;
+}
+
+.set-input--reps {
+  width: 80rpx;
+  flex-shrink: 0;
+}
+
+/* ===== 快捷次数栏 ===== */
+.set-col--reps-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.quick-reps-bar {
+  display: flex;
+  gap: 8rpx;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.quick-reps-chip {
+  min-width: 52rpx;
+  height: 44rpx;
+  padding: 0 12rpx;
+  background: var(--color-bg-input);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: all 0.15s ease;
+}
+
+.quick-reps-chip:active {
+  transform: scale(0.95);
+  background: var(--color-primary);
+  color: white;
+}
+
+.quick-reps-chip--active {
+  background: var(--color-primary);
+  color: white;
+}
+
+.set-row--done .set-input {
+  color: var(--color-success);
+}
+
+.check-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: var(--radius-md);
+  border: 2rpx solid var(--color-border);
+  background: var(--color-bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: var(--color-text-muted);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+}
+
+.check-btn:active {
+  transform: scale(0.9);
+}
+
+.check-btn--done {
+  background: linear-gradient(135deg, var(--color-success) 0%, #2E7D32 100%);
+  border-color: var(--color-success);
+  color: white;
+  animation: check-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4rpx 12rpx rgba(76, 175, 80, 0.35);
+}
+
+@keyframes check-pop {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* ===== 动作说明 ===== */
+.exercise-tips {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.exercise-tips__text {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+/* ===== 渐进超负荷提示 ===== */
+.suggestion-bar {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-primary-light);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+  font-size: 24rpx;
+}
+
+.suggestion-bar__text {
+  flex: 1;
+  color: var(--color-text-secondary);
+}
+
+.suggestion-bar__weight {
+  color: var(--color-primary);
+  font-weight: 600;
+  margin-right: var(--spacing-sm);
+}
+
+.suggestion-bar__btn {
+  padding: 8rpx 20rpx;
+  background: var(--color-primary);
+  color: white;
+  font-size: 22rpx;
+  border-radius: var(--radius-full);
+}
+
+/* ===== 快捷组输入（80×8格式） ===== */
+.quick-set-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.quick-set-bar__input {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--color-text-primary);
+}
+
+.quick-set-bar__btn {
+  padding: 12rpx 24rpx;
+  background: var(--color-primary);
+  color: white;
+  font-size: 24rpx;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+}
+
+.quick-set-bar__btn:active {
+  background: var(--color-primary-dark);
+  transform: scale(0.98);
+}
+
+/* ===== 热身组/正式组 ===== */
+.set-col--type {
+  width: 56rpx;
+}
+
+.type-btn {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: var(--radius-sm);
+  font-size: 22rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.type-btn--work {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.type-btn--warmup {
+  background: var(--color-warning);
+  color: white;
+}
+
+.set-row--warmup {
+  opacity: 0.7;
+}
+
+.set-row--warmup .set-input {
+  color: var(--color-warning);
+}
+
+/* ===== RPE 选择 ===== */
+.set-col--rpe {
+  width: 56rpx;
+}
+
+.rpe-btn {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: var(--radius-sm);
+  font-size: 24rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--color-bg-input);
+  color: var(--color-text-muted);
+}
+
+.rpe-btn--set {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+/* ===== 组操作按钮组 ===== */
+.set-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+}
+
+.set-action-btn {
+  flex: 1;
+  padding: var(--spacing-md);
+  background: var(--color-bg-input);
+  border-radius: var(--radius-md);
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.set-action-btn--secondary {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.add-set-btn {
+  width: 100%;
+  padding: var(--spacing-md);
+  background: var(--color-bg-input);
+  border-radius: var(--radius-md);
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* ===== 快速复制按钮 ===== */
+.set-col--copy {
+  width: 48rpx;
+}
+
+.copy-btn {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.copy-btn:active {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* ===== 添加动作 ===== */
+.add-exercise-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.add-exercise-btn__icon {
+  font-size: 40rpx;
+  font-weight: 300;
+}
+
+.add-exercise-btn__text {
+  font-size: 30rpx;
+  color: var(--color-text-secondary);
+}
+
+/* ===== 动作选择器 ===== */
+.picker-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.picker-overlay--show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.picker-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.picker-sheet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-height: 80vh;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+
+.picker-overlay--show .picker-sheet {
+  transform: translateY(0);
+}
+
+.picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2rpx solid var(--color-divider);
+  margin-bottom: var(--spacing-md);
+}
+
+.picker-header__title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+/* ===== 搜索框 ===== */
+.search-box {
+  display: flex;
+  align-items: center;
+  background: var(--color-bg-input);
+  border-radius: var(--radius-full);
+  padding: var(--spacing-sm) var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.search-box__icon {
+  font-size: 28rpx;
+  margin-right: var(--spacing-sm);
+}
+
+.search-box__input {
+  flex: 1;
+  font-size: 28rpx;
+}
+
+.search-box__clear {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  color: white;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.muscle-tabs {
+  white-space: nowrap;
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-sm);
+}
+
+.muscle-tab {
+  display: inline-block;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  margin-right: var(--spacing-sm);
+  background: var(--color-bg-input);
+  border-radius: var(--radius-full);
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  transition: all 0.2s;
+}
+
+.muscle-tab--active {
+  background: var(--color-primary);
+  color: white;
+}
+
+.exercise-picker-list {
+  max-height: 50vh;
+}
+
+.exercise-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-lg) 0;
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.exercise-picker-item:active {
+  background: var(--color-bg);
+}
+
+.exercise-picker-item__info {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.exercise-picker-item__name {
+  font-size: 30rpx;
+}
+
+.exercise-picker-item__custom {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+}
+
+.exercise-picker-item--add {
+  justify-content: center;
+  color: var(--color-primary);
+  border-bottom: none;
+}
+
+/* ===== 快速添加模式 ===== */
+.exercise-picker-item--added {
+  background: var(--color-success-light);
+}
+
+.exercise-picker-item__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background: var(--color-success);
+  color: white;
+  font-size: 22rpx;
+  margin-right: 8rpx;
+}
+
+/* ===== 自定义动作弹窗 ===== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.modal-overlay--show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  position: relative;
+  width: 85%;
+  max-width: 600rpx;
+  padding: var(--spacing-xl);
+}
+
+.modal-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.modal-actions {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.custom-form {
+  margin-bottom: var(--spacing-lg);
+}
+
+.custom-form__item {
+  margin-bottom: var(--spacing-lg);
+}
+
+.custom-form__label {
+  display: block;
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.custom-form__input {
+  width: 100%;
+  padding: var(--spacing-md);
+  background: var(--color-bg-input);
+  border-radius: var(--radius-md);
+  font-size: 30rpx;
+}
+
+.custom-form__muscles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.custom-muscle-tag {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-bg-input);
+  border-radius: var(--radius-full);
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+
+.custom-muscle-tag--active {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* ===== 训练笔记 ===== */
+.exercise-note {
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 2rpx solid var(--color-divider);
+}
+
+.exercise-note__input {
+  width: 100%;
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  padding: var(--spacing-sm);
+  background: var(--color-bg-input);
+  border-radius: var(--radius-md);
+}
+
+/* ===== PR 庆祝弹窗 ===== */
+.pr-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.pr-overlay--show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pr-modal {
+  width: 85%;
+  max-width: 600rpx;
+  text-align: center;
+  padding: var(--spacing-xl);
+  animation: prBounce 0.5s ease;
+}
+
+@keyframes prBounce {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.pr-modal__icon {
+  font-size: 100rpx;
+  margin-bottom: var(--spacing-md);
+}
+
+.pr-modal__title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.pr-modal__exercise {
+  display: block;
+  font-size: 32rpx;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-lg);
+}
+
+.pr-modal__record {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8rpx;
+  margin-bottom: var(--spacing-sm);
+}
+
+.pr-modal__unit {
+  font-size: 32rpx;
+  color: var(--color-text-secondary);
+}
+
+.pr-modal__label {
+  display: block;
+  font-size: 26rpx;
+  color: var(--color-text-muted);
+  margin-bottom: var(--spacing-sm);
+}
+
+.pr-modal__prev {
+  display: block;
+  font-size: 26rpx;
+  color: var(--color-success);
+  margin-bottom: var(--spacing-xl);
+}
+
+.pr-modal__btn {
+  margin-top: var(--spacing-lg);
+}
+
+/* ===== 训练完成庆祝动画 ===== */
+.celebration-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  overflow: hidden;
+}
+
+.celebration-overlay--show {
+  opacity: 1;
+}
+
+/* 纸屑粒子 */
+.confetti {
+  position: absolute;
+  top: -20rpx;
+  border-radius: 4rpx;
+  animation: confetti-fall linear forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* 庆祝内容 */
+.celebration-content {
+  text-align: center;
+  padding: var(--spacing-xl);
+  animation: celebration-bounce 0.6s ease;
+}
+
+@keyframes celebration-bounce {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.celebration-icon {
+  font-size: 160rpx;
+  margin-bottom: var(--spacing-md);
+  animation: icon-pulse 1s ease infinite;
+}
+
+@keyframes icon-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.celebration-title {
+  display: block;
+  font-size: 56rpx;
+  font-weight: 700;
+  color: white;
+  margin-bottom: var(--spacing-xl);
+}
+
+.celebration-stats {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  margin-bottom: var(--spacing-xl);
+}
+
+.celebration-stat {
+  text-align: center;
+}
+
+.celebration-stat--main {
+  transform: scale(1.1);
+}
+
+.celebration-stat__value {
+  display: block;
+  color: white;
+  margin-bottom: 8rpx;
+}
+
+.celebration-stat__label {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.celebration-achievement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: rgba(255, 215, 0, 0.2);
+  border-radius: var(--radius-full);
+  margin-bottom: var(--spacing-xl);
+  animation: achievement-glow 1.5s ease infinite;
+}
+
+@keyframes achievement-glow {
+  0%, 100% { box-shadow: 0 0 20rpx rgba(255, 215, 0, 0.3); }
+  50% { box-shadow: 0 0 40rpx rgba(255, 215, 0, 0.6); }
+}
+
+.celebration-achievement__icon {
+  font-size: 40rpx;
+}
+
+.celebration-achievement__text {
+  font-size: 28rpx;
+  color: #FFD700;
+  font-weight: 500;
+}
+
+.celebration-btn {
+  min-width: 300rpx;
+}
+
+/* ===== 底部操作栏 ===== */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom));
+  background: var(--color-bg-card);
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.05);
+}

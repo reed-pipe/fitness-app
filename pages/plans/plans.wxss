@@ -1,0 +1,819 @@
+/**
+ * 铁血训练 - 计划页面样式
+ */
+
+.page {
+  min-height: 100vh;
+  padding: var(--spacing-lg);
+  padding-bottom: 120rpx;
+}
+
+/* ===== 页面头部 ===== */
+.page-header {
+  margin-bottom: var(--spacing-xl);
+}
+
+.page-header__title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+}
+
+.page-header__desc {
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+}
+
+/* ===== 周训练计划 ===== */
+.week-plan {
+  display: flex;
+  padding: var(--spacing-sm);
+  gap: 4rpx;
+}
+
+.week-plan__day {
+  flex: 1;
+  text-align: center;
+  padding: var(--spacing-sm) 0;
+  border-radius: var(--radius-md);
+  transition: background 0.2s;
+}
+
+.week-plan__day:active {
+  background: var(--color-bg);
+}
+
+.week-plan__day--weekend {
+  opacity: 0.7;
+}
+
+.week-plan__day-name {
+  display: block;
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+  margin-bottom: 8rpx;
+}
+
+.week-plan__template {
+  display: block;
+  font-size: 20rpx;
+  font-weight: 500;
+  color: var(--color-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.week-plan__template--empty {
+  color: var(--color-text-muted);
+}
+
+/* 周计划设置弹窗 */
+.weekplan-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.weekplan-overlay--show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.weekplan-modal {
+  width: 100%;
+  max-height: 70vh;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--spacing-lg);
+  padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+
+.weekplan-overlay--show .weekplan-modal {
+  transform: translateY(0);
+}
+
+.weekplan-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.weekplan-modal__title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.weekplan-modal__list {
+  max-height: 50vh;
+}
+
+.weekplan-option {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-sm);
+  background: var(--color-bg);
+}
+
+.weekplan-option:active {
+  background: var(--color-primary-light);
+}
+
+.weekplan-option__icon {
+  font-size: 40rpx;
+  margin-right: var(--spacing-md);
+}
+
+.weekplan-option__info {
+  flex: 1;
+}
+
+.weekplan-option__name {
+  display: block;
+  font-weight: 500;
+}
+
+.weekplan-option__count {
+  display: block;
+  margin-top: 4rpx;
+}
+
+/* ===== PR 记录榜入口 ===== */
+.pr-entry {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+  background: linear-gradient(135deg, #FFF8E1 0%, var(--color-bg-card) 100%);
+}
+
+.pr-entry__icon {
+  font-size: 48rpx;
+  margin-right: var(--spacing-md);
+}
+
+.pr-entry__info {
+  flex: 1;
+}
+
+.pr-entry__title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4rpx;
+}
+
+.pr-entry__arrow {
+  font-size: 32rpx;
+}
+
+/* ===== 区块 ===== */
+.section {
+  margin-bottom: var(--spacing-xl);
+}
+
+/* ===== 模板列表 ===== */
+.template-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.template-item {
+  transition: transform 0.2s;
+}
+
+.template-item:active {
+  transform: scale(0.99);
+}
+
+.template-item__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.template-item__title {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.template-item__name {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.template-item__muscles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.template-item__muscle {
+  padding: 8rpx 20rpx;
+  background: var(--color-bg-input);
+  border-radius: var(--radius-full);
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.template-item__footer {
+  font-size: 28rpx;
+}
+
+/* ===== 部位筛选 ===== */
+.muscle-filter {
+  white-space: nowrap;
+  margin-bottom: var(--spacing-md);
+}
+
+.muscle-filter__item {
+  display: inline-block;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  margin-right: var(--spacing-sm);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-full);
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+}
+
+.muscle-filter__item--active {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* ===== 动作库 ===== */
+.exercise-library {
+  padding: 0;
+}
+
+.library-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-lg);
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.library-item:last-child {
+  border-bottom: none;
+}
+
+.library-item__name {
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+.library-item__stats {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.library-item__pr,
+.library-item__1rm {
+  display: flex;
+  align-items: baseline;
+  gap: 4rpx;
+}
+
+.library-item__1rm {
+  opacity: 0.7;
+}
+
+.library-item:active {
+  background: var(--color-bg);
+}
+
+/* ===== 进步曲线弹窗 ===== */
+.progress-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.progress-overlay--show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.progress-modal {
+  width: 100%;
+  max-height: 85vh;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--spacing-lg);
+  padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+}
+
+.progress-overlay--show .progress-modal {
+  transform: translateY(0);
+}
+
+.progress-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.progress-modal__title {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+/* PR 展示 */
+.progress-pr {
+  text-align: center;
+  padding: var(--spacing-lg);
+  background: var(--color-primary-light);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.progress-pr__main {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+/* 进步图表 */
+.progress-chart {
+  margin-bottom: var(--spacing-lg);
+}
+
+.progress-chart__title {
+  display: block;
+  margin-bottom: var(--spacing-md);
+}
+
+.chart-container {
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+}
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 300rpx;
+  gap: 8rpx;
+}
+
+.chart-bar-item {
+  flex: 1;
+  max-width: 80rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.chart-bar-value {
+  width: 100%;
+  background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  min-height: 8rpx;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8rpx;
+  transition: height 0.5s ease;
+}
+
+.chart-bar-weight {
+  font-size: 20rpx;
+  color: white;
+  font-weight: 600;
+}
+
+.chart-bar-date {
+  font-size: 20rpx;
+  color: var(--color-text-muted);
+  margin-top: 8rpx;
+  white-space: nowrap;
+}
+
+/* 历史记录 */
+.progress-history {
+  margin-bottom: var(--spacing-lg);
+}
+
+.progress-history__title {
+  display: block;
+  margin-bottom: var(--spacing-md);
+}
+
+.progress-history__list {
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.progress-history__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md);
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.progress-history__item:last-child {
+  border-bottom: none;
+}
+
+.progress-history__date {
+  color: var(--color-text-secondary);
+}
+
+.progress-history__weight {
+  font-weight: 500;
+}
+
+/* 空状态 */
+.progress-empty {
+  text-align: center;
+  padding: var(--spacing-xl);
+}
+
+.progress-empty__icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: var(--spacing-md);
+}
+
+.progress-empty__text {
+  display: block;
+  font-size: 32rpx;
+  color: var(--color-text-secondary);
+  margin-bottom: 8rpx;
+}
+
+.progress-empty__hint {
+  display: block;
+}
+
+/* ===== PR 记录榜弹窗 ===== */
+.pr-board-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.pr-board-overlay--show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pr-board-modal {
+  width: 100%;
+  max-height: 85vh;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--spacing-lg);
+  padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+
+.pr-board-overlay--show .pr-board-modal {
+  transform: translateY(0);
+}
+
+.pr-board__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.pr-board__title {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.pr-board__content {
+  max-height: 60vh;
+}
+
+.pr-board__group {
+  margin-bottom: var(--spacing-lg);
+}
+
+.pr-board__group-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-sm);
+  padding: var(--spacing-sm) 0;
+  border-bottom: 2rpx solid var(--color-primary-light);
+}
+
+.pr-board__list {
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+}
+
+.pr-board__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.pr-board__item:last-child {
+  border-bottom: none;
+}
+
+.pr-board__item-name {
+  font-size: 28rpx;
+}
+
+.pr-board__item-stats {
+  display: flex;
+  gap: 24rpx;
+}
+
+.pr-board__stat {
+  display: flex;
+  align-items: baseline;
+  gap: 4rpx;
+}
+
+.pr-board__empty {
+  text-align: center;
+  padding: var(--spacing-xl);
+}
+
+.pr-board__empty-icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: var(--spacing-md);
+}
+
+.pr-board__empty-text {
+  color: var(--color-text-secondary);
+}
+
+/* ===== 常用动作快捷栏 ===== */
+.frequent-exercises {
+  white-space: nowrap;
+  padding: var(--spacing-sm) 0;
+}
+
+.frequent-exercise-item {
+  display: inline-block;
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  margin-right: var(--spacing-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.frequent-exercise-item:active {
+  transform: scale(0.97);
+}
+
+.frequent-exercise-item__name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 500;
+  margin-bottom: 4rpx;
+}
+
+.frequent-exercise-item__muscle {
+  display: block;
+  font-size: 22rpx;
+}
+
+/* ===== 模板复制按钮 ===== */
+.template-copy-btn {
+  padding: 8rpx 16rpx;
+  background: var(--color-bg-input);
+  border-radius: var(--radius-sm);
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+}
+
+.template-copy-btn:active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+/* ===== 加载状态 ===== */
+.library-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+}
+
+.loading-spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border: 4rpx solid var(--color-bg-input);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  margin-top: var(--spacing-sm);
+}
+
+/* ===== 模板编辑器弹窗 ===== */
+.template-editor-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.template-editor-overlay--show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.template-editor-modal {
+  width: 100%;
+  max-height: 85vh;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--spacing-lg);
+  padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+}
+
+.template-editor-overlay--show .template-editor-modal {
+  transform: translateY(0);
+}
+
+.template-editor__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.template-editor__title {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.template-editor__form {
+  margin-bottom: var(--spacing-lg);
+}
+
+.template-editor__field {
+  margin-bottom: var(--spacing-lg);
+}
+
+.template-editor__label {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.template-editor__input {
+  width: 100%;
+}
+
+.template-editor__exercises {
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  max-height: 400rpx;
+  overflow-y: auto;
+}
+
+.template-editor__exercise-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.template-editor__exercise-item:last-child {
+  border-bottom: none;
+}
+
+.template-editor__exercise-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.template-editor__exercise-order {
+  width: 36rpx;
+  height: 36rpx;
+  background: var(--color-primary-light);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.template-editor__exercise-name {
+  font-size: 28rpx;
+}
+
+.template-editor__exercise-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.template-editor__move-btn,
+.template-editor__remove-btn {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-input);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  padding: 0;
+}
+
+.template-editor__remove-btn {
+  color: var(--color-danger);
+}
+
+.template-editor__actions {
+  display: flex;
+  gap: var(--spacing-md);
+}

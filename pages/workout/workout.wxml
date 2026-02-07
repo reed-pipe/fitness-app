@@ -1,0 +1,441 @@
+<!--
+  铁血训练 - 训练记录页面
+-->
+<view class="page">
+  <!-- 训练头部 -->
+  <view class="workout-header card">
+    <view class="workout-header__main">
+      <view class="workout-timer" wx:if="{{isTraining}}">
+        <text class="label">训练时长</text>
+        <text class="num num--lg text-primary">{{formatDuration}}</text>
+      </view>
+      <view class="workout-title" wx:else>
+        <input
+          class="workout-title__input"
+          value="{{workoutName}}"
+          placeholder="输入训练名称"
+          bindinput="onNameInput"
+        />
+      </view>
+    </view>
+
+    <!-- 训练统计 -->
+    <view class="workout-stats" wx:if="{{isTraining}}">
+      <view class="workout-stat">
+        <text class="num num--md">{{exercises.length}}</text>
+        <text class="label">动作</text>
+      </view>
+      <view class="workout-stat">
+        <text class="num num--md">{{totalSets}}</text>
+        <text class="label">组数</text>
+      </view>
+      <view class="workout-stat">
+        <text class="num num--md text-primary">{{totalVolume}}</text>
+        <text class="label">容量</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 休息计时器 -->
+  <view class="rest-overlay {{showRestTimer ? 'rest-overlay--show' : ''}}" wx:if="{{showRestTimer}}">
+    <view class="rest-modal card">
+      <text class="rest-modal__title">组间休息</text>
+      <text class="rest-modal__time num num--xl text-primary">{{restTimeDisplay}}</text>
+      <view class="progress progress--thick">
+        <view class="progress__bar" style="width: {{restProgress}}%"></view>
+      </view>
+
+      <!-- 呼吸引导 -->
+      <view class="breath-guide">
+        <view class="breath-circle breath-circle--{{breathPhase}}">
+          <view class="breath-inner"></view>
+        </view>
+        <text class="breath-text">{{breathText}}</text>
+      </view>
+
+      <view class="rest-modal__actions">
+        <button class="btn btn--secondary flex-1" bindtap="skipRest">跳过</button>
+        <button class="btn btn--outline flex-1" bindtap="addRestTime">+30秒</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- PR 庆祝弹窗 -->
+  <view class="pr-overlay {{showPRModal ? 'pr-overlay--show' : ''}}" wx:if="{{showPRModal}}" bindtap="hidePRModal">
+    <view class="pr-modal card" catchtap="noop">
+      <view class="pr-modal__icon">🏆</view>
+      <text class="pr-modal__title">新纪录！</text>
+      <text class="pr-modal__exercise">{{prData.exerciseName}}</text>
+      <view class="pr-modal__record">
+        <text class="num num--lg text-primary">{{prData.weight}}</text>
+        <text class="pr-modal__unit">kg</text>
+      </view>
+      <text class="pr-modal__label" wx:if="{{prData.isWeightPR}}">最大重量 PR</text>
+      <text class="pr-modal__prev" wx:if="{{prData.prevWeight}}">之前: {{prData.prevWeight}}kg (+{{prData.improvement}}kg)</text>
+      <button class="btn btn--primary pr-modal__btn" bindtap="hidePRModal">继续训练</button>
+    </view>
+  </view>
+
+  <!-- 动作列表 -->
+  <view class="exercise-list">
+    <view
+      wx:for="{{exercises}}"
+      wx:key="id"
+      class="exercise-card card"
+    >
+      <!-- 超级组标记 -->
+      <view class="superset-badge" wx:if="{{item.supersetWith !== undefined}}">
+        <text class="superset-badge__icon">⚡</text>
+        <text class="superset-badge__text">超级组</text>
+        <button class="superset-badge__cancel" catchtap="cancelSuperset" data-index="{{index}}">取消</button>
+      </view>
+
+      <!-- 动作头部 -->
+      <view class="exercise-card__header">
+        <view class="exercise-card__info">
+          <text class="exercise-card__name">{{item.name}}</text>
+          <text class="tag tag--primary" wx:if="{{item.pr}}">最佳 {{item.pr}}kg</text>
+        </view>
+        <view class="exercise-card__actions">
+          <button class="btn btn--ghost btn--sm" wx:if="{{item.supersetWith === undefined}}" bindtap="startSuperset" data-index="{{index}}">
+            <text class="text-primary">⚡超级组</text>
+          </button>
+          <button class="btn btn--ghost" bindtap="removeExercise" data-index="{{index}}">
+            <text class="text-muted">删除</text>
+          </button>
+        </view>
+      </view>
+
+      <!-- 动作说明 -->
+      <view class="exercise-tips" wx:if="{{item.tips}}">
+        <text class="exercise-tips__text">📝 {{item.tips}}</text>
+      </view>
+
+      <!-- 渐进超负荷提示 -->
+      <view class="suggestion-bar" wx:if="{{item.suggestion.suggestedWeight}}">
+        <text class="suggestion-bar__text">💡 上次 {{item.suggestion.lastWeight}}kg×{{item.suggestion.lastReps}}，建议 </text>
+        <text class="suggestion-bar__weight">{{item.suggestion.suggestedWeight}}kg</text>
+        <button class="suggestion-bar__btn" catchtap="useSuggestedWeight" data-index="{{index}}">使用</button>
+      </view>
+
+      <!-- 快捷输入（支持 80×8 格式） -->
+      <view class="quick-set-bar">
+        <input
+          class="quick-set-bar__input"
+          placeholder="快捷添加: 重量×次数（如80×8）"
+          value="{{quickSetInputs[index] || ''}}"
+          bindinput="onQuickSetInput"
+          data-index="{{index}}"
+        />
+        <button
+          class="quick-set-bar__btn"
+          catchtap="quickAddSet"
+          data-index="{{index}}"
+        >添加</button>
+      </view>
+
+      <!-- 组数列表 -->
+      <view class="set-list">
+        <!-- 表头 -->
+        <view class="set-row set-row--header">
+          <text class="set-col set-col--num label">组</text>
+          <text class="set-col set-col--type label">类型</text>
+          <text class="set-col set-col--weight-group label">重量 kg</text>
+          <text class="set-col set-col--reps label">次数</text>
+          <text class="set-col set-col--rpe label">RPE</text>
+          <text class="set-col set-col--check label">✓</text>
+        </view>
+
+        <!-- 组数行 -->
+        <view
+          wx:for="{{item.sets}}"
+          wx:for-item="set"
+          wx:for-index="setIndex"
+          wx:key="setIndex"
+          class="set-row {{set.completed ? 'set-row--done' : ''}} {{set.isWarmup ? 'set-row--warmup' : ''}} {{set.animating ? 'set-row--animating' : ''}} {{set.isNewPR ? 'set-row--pr' : ''}}"
+          bindlongpress="onSetLongPress"
+          data-exercise="{{index}}"
+          data-set="{{setIndex}}"
+        >
+          <text class="set-col set-col--num num">{{setIndex + 1}}</text>
+          <!-- 热身组/正式组切换 -->
+          <view class="set-col set-col--type">
+            <button
+              class="type-btn {{set.isWarmup ? 'type-btn--warmup' : 'type-btn--work'}}"
+              catchtap="toggleWarmup"
+              data-exercise="{{index}}"
+              data-set="{{setIndex}}"
+            >
+              {{set.isWarmup ? 'W' : 'S'}}
+            </button>
+          </view>
+          <view class="set-col set-col--weight-group">
+            <button class="weight-adj-btn" catchtap="adjustWeight" data-exercise="{{index}}" data-set="{{setIndex}}" data-delta="-2.5">-</button>
+            <input
+              class="set-input set-input--weight"
+              type="digit"
+              value="{{set.weight}}"
+              placeholder="0"
+              bindinput="onSetInput"
+              data-exercise="{{index}}"
+              data-set="{{setIndex}}"
+              data-field="weight"
+            />
+            <button class="weight-adj-btn" catchtap="adjustWeight" data-exercise="{{index}}" data-set="{{setIndex}}" data-delta="2.5">+</button>
+          </view>
+          <view class="set-col set-col--reps-group">
+            <input
+              class="set-input set-input--reps"
+              type="number"
+              value="{{set.reps}}"
+              placeholder="0"
+              bindinput="onSetInput"
+              data-exercise="{{index}}"
+              data-set="{{setIndex}}"
+              data-field="reps"
+            />
+            <!-- 快捷次数栏 -->
+            <view class="quick-reps-bar">
+              <view
+                wx:for="{{[5,6,8,10,12,15]}}"
+                wx:for-item="repsNum"
+                wx:key="*this"
+                class="quick-reps-chip {{set.reps == repsNum ? 'quick-reps-chip--active' : ''}}"
+                catchtap="quickSetReps"
+                data-exercise="{{index}}"
+                data-set="{{setIndex}}"
+                data-reps="{{repsNum}}"
+              >
+                {{repsNum}}
+              </view>
+            </view>
+          </view>
+          <!-- RPE 选择 -->
+          <view class="set-col set-col--rpe">
+            <button
+              class="rpe-btn {{set.rpe ? 'rpe-btn--set' : ''}}"
+              catchtap="setRPE"
+              data-exercise="{{index}}"
+              data-set="{{setIndex}}"
+            >
+              {{set.rpe || '-'}}
+            </button>
+          </view>
+          <view class="set-col set-col--check">
+            <button
+              class="check-btn {{set.completed ? 'check-btn--done' : ''}}"
+              catchtap="toggleSetComplete"
+              data-exercise="{{index}}"
+              data-set="{{setIndex}}"
+            >
+              {{set.completed ? '✓' : ''}}
+            </button>
+          </view>
+          <!-- PR徽章 -->
+          <view class="pr-badge-inline" wx:if="{{set.isNewPR}}">
+            <text class="pr-badge-inline__icon">🏆</text>
+          </view>
+          <!-- 快速复制按钮（仅在有数据时显示） -->
+          <view class="set-col set-col--copy" wx:if="{{set.weight && set.reps && set.completed}}">
+            <button
+              class="copy-btn"
+              catchtap="copySetToNext"
+              data-exercise="{{index}}"
+              data-set="{{setIndex}}"
+            >
+              ⬇
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <!-- 组操作按钮 -->
+      <view class="set-actions">
+        <button class="set-action-btn" bindtap="addSet" data-index="{{index}}">
+          + 添加一组
+        </button>
+        <button class="set-action-btn set-action-btn--secondary" bindtap="fillAllSets" data-index="{{index}}" wx:if="{{item.sets.length > 1}}">
+          批量填充
+        </button>
+      </view>
+
+      <!-- 训练笔记 -->
+      <view class="exercise-note">
+        <input
+          class="exercise-note__input"
+          value="{{item.note}}"
+          placeholder="添加备注..."
+          bindinput="onNoteInput"
+          data-index="{{index}}"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加动作 -->
+  <button class="add-exercise-btn card" bindtap="showExercisePicker">
+    <text class="add-exercise-btn__icon text-primary">+</text>
+    <text class="add-exercise-btn__text">添加动作</text>
+  </button>
+
+  <!-- 动作选择器 -->
+  <view class="picker-overlay {{showPicker ? 'picker-overlay--show' : ''}}">
+    <view class="picker-backdrop" bindtap="hidePicker"></view>
+    <view class="picker-sheet card">
+      <view class="picker-header">
+        <text class="picker-header__title">选择动作</text>
+        <!-- 快速添加模式：显示完成按钮 -->
+        <button class="btn btn--primary" wx:if="{{quickAddMode && addedExerciseIds.length > 0}}" bindtap="finishAddingExercises">
+          完成 ({{addedExerciseIds.length}})
+        </button>
+        <button class="btn btn--ghost" wx:else bindtap="hidePicker">关闭</button>
+      </view>
+
+      <!-- 搜索框 -->
+      <view class="search-box">
+        <text class="search-box__icon">🔍</text>
+        <input
+          class="search-box__input"
+          placeholder="搜索动作..."
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+        />
+        <button class="search-box__clear" wx:if="{{searchKeyword}}" catchtap="clearSearch">✕</button>
+      </view>
+
+      <!-- 部位筛选 -->
+      <scroll-view class="muscle-tabs" scroll-x>
+        <view
+          wx:for="{{muscleList}}"
+          wx:key="id"
+          class="muscle-tab {{currentMuscle === item.id ? 'muscle-tab--active' : ''}}"
+          bindtap="selectMuscle"
+          data-muscle="{{item.id}}"
+        >
+          {{item.name}}
+        </view>
+      </scroll-view>
+
+      <!-- 动作列表 -->
+      <scroll-view class="exercise-picker-list" scroll-y>
+        <view
+          wx:for="{{filteredExercises}}"
+          wx:key="id"
+          class="exercise-picker-item {{addedExerciseIds.indexOf(item.id) !== -1 ? 'exercise-picker-item--added' : ''}}"
+          bindtap="selectExercise"
+          data-exercise="{{item}}"
+        >
+          <view class="exercise-picker-item__info">
+            <!-- 已添加标记 -->
+            <text class="exercise-picker-item__check" wx:if="{{addedExerciseIds.indexOf(item.id) !== -1}}">✓</text>
+            <text class="exercise-picker-item__name">{{item.name}}</text>
+            <text class="exercise-picker-item__custom label" wx:if="{{item.isCustom}}">自定义</text>
+          </view>
+          <text class="text-primary" wx:if="{{addedExerciseIds.indexOf(item.id) === -1}}">+</text>
+          <text class="text-success" wx:else>已添加</text>
+        </view>
+
+        <!-- 添加自定义动作 -->
+        <view class="exercise-picker-item exercise-picker-item--add" bindtap="showCustomExerciseModal">
+          <text class="text-primary">+ 添加自定义动作</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 自定义动作弹窗 -->
+  <view class="modal-overlay {{showCustomModal ? 'modal-overlay--show' : ''}}">
+    <view class="modal-backdrop" bindtap="hideCustomModal"></view>
+    <view class="modal-content card">
+      <text class="modal-title">添加自定义动作</text>
+      <view class="custom-form">
+        <view class="custom-form__item">
+          <text class="custom-form__label">动作名称</text>
+          <input
+            class="custom-form__input"
+            value="{{customExercise.name}}"
+            placeholder="例如：哈克深蹲"
+            bindinput="onCustomNameInput"
+          />
+        </view>
+        <view class="custom-form__item">
+          <text class="custom-form__label">所属部位</text>
+          <view class="custom-form__muscles">
+            <view
+              wx:for="{{muscleList}}"
+              wx:key="id"
+              class="custom-muscle-tag {{customExercise.muscle === item.id ? 'custom-muscle-tag--active' : ''}}"
+              bindtap="selectCustomMuscle"
+              data-muscle="{{item.id}}"
+            >
+              {{item.name}}
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="modal-actions">
+        <button class="btn btn--secondary flex-1" bindtap="hideCustomModal">取消</button>
+        <button class="btn btn--primary flex-1" bindtap="saveCustomExercise">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 训练完成庆祝动画 -->
+  <view class="celebration-overlay {{showCelebration ? 'celebration-overlay--show' : ''}}" wx:if="{{showCelebration}}">
+    <!-- 纸屑粒子 -->
+    <view
+      wx:for="{{confettiItems}}"
+      wx:key="id"
+      class="confetti"
+      style="left: {{item.left}}%; animation-delay: {{item.delay}}s; animation-duration: {{item.duration}}s; background: {{item.color}}; width: {{item.size}}rpx; height: {{item.size * 1.5}}rpx; transform: rotate({{item.rotation}}deg);"
+    ></view>
+
+    <!-- 庆祝内容 -->
+    <view class="celebration-content">
+      <view class="celebration-icon">🎉</view>
+      <text class="celebration-title">训练完成!</text>
+
+      <!-- 数据展示 -->
+      <view class="celebration-stats">
+        <view class="celebration-stat">
+          <text class="celebration-stat__value num num--lg">{{celebrationData.totalSets}}</text>
+          <text class="celebration-stat__label">总组数</text>
+        </view>
+        <view class="celebration-stat celebration-stat--main">
+          <text class="celebration-stat__value num num--xl text-primary">{{celebrationData.totalVolume}}</text>
+          <text class="celebration-stat__label">总容量 kg</text>
+        </view>
+        <view class="celebration-stat">
+          <text class="celebration-stat__value num num--lg">{{celebrationData.durationMinutes}}</text>
+          <text class="celebration-stat__label">分钟</text>
+        </view>
+      </view>
+
+      <!-- 成就提示 -->
+      <view class="celebration-achievement" wx:if="{{celebrationData.achievement}}">
+        <text class="celebration-achievement__icon">{{celebrationData.achievement.icon}}</text>
+        <text class="celebration-achievement__text">解锁成就: {{celebrationData.achievement.name}}</text>
+      </view>
+
+      <button class="btn btn--primary celebration-btn" bindtap="closeCelebration">
+        太棒了!
+      </button>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <button class="btn btn--secondary flex-1" bindtap="cancelWorkout" wx:if="{{isTraining}}">
+      取消
+    </button>
+    <button class="btn btn--primary flex-1" bindtap="finishWorkout" wx:if="{{isTraining && exercises.length > 0}}">
+      完成训练
+    </button>
+    <button class="btn btn--outline flex-1" bindtap="saveAsTemplate" wx:if="{{!isTraining && exercises.length > 0}}">
+      存为模板
+    </button>
+    <button class="btn btn--primary flex-1" bindtap="startTraining" wx:if="{{!isTraining}}">
+      开始训练
+    </button>
+  </view>
+</view>

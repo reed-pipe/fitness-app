@@ -1,0 +1,398 @@
+<!--
+  铁血训练 - 数据统计页面
+-->
+<view class="page">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-header__title">数据统计</text>
+  </view>
+
+  <!-- 周期选择 -->
+  <view class="period-tabs">
+    <view
+      wx:for="{{periods}}"
+      wx:key="id"
+      class="period-tab {{currentPeriod === item.id ? 'period-tab--active' : ''}}"
+      bindtap="selectPeriod"
+      data-period="{{item.id}}"
+    >
+      {{item.name}}
+    </view>
+  </view>
+
+  <!-- 连续训练 -->
+  <view class="streak-card card" wx:if="{{streak.currentWeeks > 0}}">
+    <view class="streak-icon">🔥</view>
+    <view class="streak-info">
+      <text class="streak-value num num--lg text-primary">{{streak.currentWeeks}}</text>
+      <text class="streak-label">周连续训练</text>
+    </view>
+    <view class="streak-total">
+      <text class="num num--sm">{{streak.totalDays}}</text>
+      <text class="label">总训练天数</text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-overlay" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text label">加载中...</text>
+  </view>
+
+  <!-- 总览卡片 -->
+  <view class="overview-card card">
+    <view class="overview-grid">
+      <view class="overview-item">
+        <text class="overview-item__value num num--xl text-primary">{{stats.workoutCount}}</text>
+        <text class="overview-item__label label">训练次数</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-item__value num num--xl">{{stats.totalSets}}</text>
+        <text class="overview-item__label label">总组数</text>
+      </view>
+    </view>
+    <view class="overview-total">
+      <view class="overview-total__left">
+        <text class="label">总训练容量</text>
+        <view class="volume-change {{stats.volumeChangePercent > 0 ? 'volume-change--up' : 'volume-change--down'}}" wx:if="{{stats.volumeChangePercent !== null}}">
+          <text>{{stats.volumeChangePercent > 0 ? '↑' : '↓'}} {{stats.volumeChangePercent > 0 ? stats.volumeChangePercent : -stats.volumeChangePercent}}%</text>
+        </view>
+      </view>
+      <view class="overview-total__value">
+        <text class="num num--lg">{{stats.totalVolume}}</text>
+        <text class="label">kg</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 趋势图 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">容量趋势</text>
+      <text class="section-title__action" bindtap="toggleTrendChart">{{showTrendChart ? '收起' : '展开'}}</text>
+    </view>
+
+    <view class="trend-chart card" wx:if="{{showTrendChart || trendData.length > 0}}">
+      <view class="trend-container">
+        <view class="trend-bars">
+          <view
+            wx:for="{{trendData}}"
+            wx:key="dateKey"
+            class="trend-bar-item {{item.workouts > 0 ? 'trend-bar-item--active' : ''}}"
+          >
+            <view class="trend-bar-value" style="height: {{item.heightPercent || 0}}%">
+              <text class="trend-bar-vol" wx:if="{{item.volume > 0}}">{{item.volumeFormatted}}</text>
+            </view>
+            <text class="trend-bar-label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="trend-summary">
+        <text class="label">{{currentPeriod === 'week' ? '最近7天' : '最近30天'}}训练趋势</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 强度分布 -->
+  <view class="section" wx:if="{{intensityData.length > 0}}">
+    <view class="section-title">
+      <text class="section-title__text">训练强度分布</text>
+      <text class="section-title__badge label">RPE 统计</text>
+    </view>
+
+    <view class="intensity-chart card">
+      <view class="intensity-bars">
+        <view
+          wx:for="{{intensityData}}"
+          wx:key="id"
+          class="intensity-item"
+        >
+          <view class="intensity-item__header">
+            <view class="intensity-item__dot" style="background: {{item.color}}"></view>
+            <text class="intensity-item__label">{{item.label}}</text>
+            <text class="intensity-item__range label">RPE {{item.range}}</text>
+          </view>
+          <view class="intensity-item__bar">
+            <view class="intensity-item__fill" style="width: {{item.percent}}%; background: {{item.color}}"></view>
+          </view>
+          <view class="intensity-item__stats">
+            <text class="num num--sm">{{item.count}}</text>
+            <text class="label">组 ({{item.percent}}%)</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 部位分布 - 雷达图 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">训练平衡</text>
+      <view class="section-title__toggle">
+        <text class="toggle-btn {{chartType === 'radar' ? 'toggle-btn--active' : ''}}" bindtap="setChartType" data-type="radar">雷达</text>
+        <text class="toggle-btn {{chartType === 'bar' ? 'toggle-btn--active' : ''}}" bindtap="setChartType" data-type="bar">条形</text>
+      </view>
+    </view>
+
+    <!-- 雷达图 -->
+    <view class="radar-chart card" wx:if="{{chartType === 'radar'}}">
+      <view class="radar-container">
+        <!-- 六边形背景网格 -->
+        <view class="radar-grid">
+          <view class="radar-hexagon radar-hexagon--outer"></view>
+          <view class="radar-hexagon radar-hexagon--mid"></view>
+          <view class="radar-hexagon radar-hexagon--inner"></view>
+        </view>
+
+        <!-- 数据多边形 -->
+        <view class="radar-data" style="clip-path: polygon({{radarPoints}})"></view>
+
+        <!-- 轴线和标签 -->
+        <view class="radar-axis radar-axis--0">
+          <text class="radar-label">胸</text>
+        </view>
+        <view class="radar-axis radar-axis--1">
+          <text class="radar-label">背</text>
+        </view>
+        <view class="radar-axis radar-axis--2">
+          <text class="radar-label">腿</text>
+        </view>
+        <view class="radar-axis radar-axis--3">
+          <text class="radar-label">肩</text>
+        </view>
+        <view class="radar-axis radar-axis--4">
+          <text class="radar-label">臂</text>
+        </view>
+        <view class="radar-axis radar-axis--5">
+          <text class="radar-label">核心</text>
+        </view>
+
+        <!-- 数据点 -->
+        <view
+          wx:for="{{radarData}}"
+          wx:key="id"
+          class="radar-point"
+          style="left: {{item.x}}%; top: {{item.y}}%"
+        >
+          <view class="radar-point__dot"></view>
+          <text class="radar-point__value">{{item.sets}}</text>
+        </view>
+      </view>
+
+      <!-- 平衡度评分 -->
+      <view class="balance-score">
+        <text class="balance-score__label">训练平衡度</text>
+        <view class="balance-score__bar">
+          <view class="balance-score__fill" style="width: {{balanceScore}}%"></view>
+        </view>
+        <text class="balance-score__value num">{{balanceScore}}%</text>
+      </view>
+    </view>
+
+    <!-- 条形图（原有） -->
+    <view class="muscle-chart card" wx:else>
+      <view
+        wx:for="{{muscleStats}}"
+        wx:key="id"
+        class="chart-bar"
+      >
+        <text class="chart-bar__label">{{item.name}}</text>
+        <view class="chart-bar__track">
+          <view class="chart-bar__fill" style="width: {{item.percentage}}%"></view>
+        </view>
+        <text class="chart-bar__value num num--sm">{{item.sets}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 训练日历 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">{{currentMonth}}</text>
+    </view>
+
+    <view class="calendar card">
+      <view class="calendar__weekdays">
+        <text wx:for="{{weekdays}}" wx:key="*this" class="calendar__weekday label">{{item}}</text>
+      </view>
+      <view class="calendar__days">
+        <view
+          wx:for="{{calendarDays}}"
+          wx:key="index"
+          class="calendar__day {{item.trained ? 'calendar__day--trained' : ''}} {{item.today ? 'calendar__day--today' : ''}} {{item.empty ? 'calendar__day--empty' : ''}}"
+        >
+          <text wx:if="{{!item.empty}}">{{item.day}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 训练历史 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">训练历史</text>
+    </view>
+
+    <view class="history-list" wx:if="{{workoutHistory.length > 0}}">
+      <view
+        wx:for="{{workoutHistory}}"
+        wx:key="id"
+        class="history-item card"
+      >
+        <view class="history-item__main" bindtap="viewWorkout" data-id="{{item.id}}">
+          <view class="history-item__date">
+            <text class="num num--md">{{item.day}}</text>
+            <text class="label">{{item.month}}</text>
+          </view>
+          <view class="history-item__info">
+            <text class="history-item__name">{{item.name}}</text>
+            <text class="history-item__meta label">{{item.exerciseCount}} 动作 · {{item.totalSets}} 组 · {{item.durationFormatted}}</text>
+          </view>
+          <view class="history-item__volume">
+            <text class="num num--sm text-primary">{{item.totalVolume}}</text>
+            <text class="label">kg</text>
+          </view>
+        </view>
+        <view class="history-item__actions">
+          <button class="history-item__btn" catchtap="showCompare" data-id="{{item.id}}">
+            <text>对比</text>
+          </button>
+          <button class="history-item__btn" catchtap="shareWorkout" data-id="{{item.id}}">
+            <text>分享</text>
+          </button>
+          <button class="history-item__btn" catchtap="copyWorkout" data-id="{{item.id}}">
+            <text>复制</text>
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state card" wx:else>
+      <text class="empty-state__icon">📊</text>
+      <text class="empty-state__title">暂无训练数据</text>
+      <text class="empty-state__desc label">完成训练后这里会显示记录</text>
+    </view>
+  </view>
+</view>
+
+<!-- 分享图片画布（隐藏） -->
+<canvas canvas-id="shareCanvas" class="share-canvas"></canvas>
+
+<!-- 训练对比弹窗 -->
+<view class="compare-overlay {{showCompareModal ? 'compare-overlay--show' : ''}}" bindtap="hideCompareModal">
+  <view class="compare-modal card" catchtap="noop">
+    <view class="compare-modal__header">
+      <text class="compare-modal__title">📊 训练对比</text>
+      <button class="btn btn--ghost" bindtap="hideCompareModal">关闭</button>
+    </view>
+
+    <scroll-view class="compare-scroll" scroll-y wx:if="{{compareResult}}">
+      <!-- 对比结果 -->
+      <view class="compare-summary">
+        <view class="compare-item">
+          <text class="compare-item__label">容量变化</text>
+          <text class="compare-item__value {{compareResult.volumeChange >= 0 ? 'text-success' : 'text-danger'}}">
+            {{compareResult.volumeChange >= 0 ? '+' : ''}}{{compareResult.volumeChange}}kg ({{compareResult.volumeChangePercent}}%)
+          </text>
+        </view>
+        <view class="compare-item">
+          <text class="compare-item__label">组数变化</text>
+          <text class="compare-item__value {{compareResult.setsChange >= 0 ? 'text-success' : 'text-danger'}}">
+            {{compareResult.setsChange >= 0 ? '+' : ''}}{{compareResult.setsChange}} 组
+          </text>
+        </view>
+        <view class="compare-item">
+          <text class="compare-item__label">次数变化</text>
+          <text class="compare-item__value {{compareResult.repsChange >= 0 ? 'text-success' : 'text-danger'}}">
+            {{compareResult.repsChange >= 0 ? '+' : ''}}{{compareResult.repsChange}} 次
+          </text>
+        </view>
+      </view>
+
+      <!-- 详细数据 -->
+      <view class="compare-detail">
+        <view class="compare-detail__row compare-detail__row--header">
+          <text class="compare-detail__col">指标</text>
+          <text class="compare-detail__col">本次</text>
+          <text class="compare-detail__col">上次</text>
+        </view>
+        <view class="compare-detail__row">
+          <text class="compare-detail__col label">总容量</text>
+          <text class="compare-detail__col num">{{compareResult.currentStats.totalVolume}}kg</text>
+          <text class="compare-detail__col num">{{compareResult.prevStats.totalVolume}}kg</text>
+        </view>
+        <view class="compare-detail__row">
+          <text class="compare-detail__col label">总组数</text>
+          <text class="compare-detail__col num">{{compareResult.currentStats.totalSets}}</text>
+          <text class="compare-detail__col num">{{compareResult.prevStats.totalSets}}</text>
+        </view>
+        <view class="compare-detail__row">
+          <text class="compare-detail__col label">总次数</text>
+          <text class="compare-detail__col num">{{compareResult.currentStats.totalReps}}</text>
+          <text class="compare-detail__col num">{{compareResult.prevStats.totalReps}}</text>
+        </view>
+      </view>
+
+      <!-- 按动作深度对比 -->
+      <view class="exercise-compare" wx:if="{{exerciseCompareData.length > 0}}">
+        <view class="exercise-compare__title">
+          <text class="label">📋 动作详情对比</text>
+        </view>
+        <view class="exercise-compare__list">
+          <view
+            wx:for="{{exerciseCompareData}}"
+            wx:key="id"
+            class="exercise-compare__item {{item.isNew ? 'exercise-compare__item--new' : ''}} {{item.isRemoved ? 'exercise-compare__item--removed' : ''}}"
+          >
+            <view class="exercise-compare__name">
+              <text>{{item.name}}</text>
+              <text class="tag tag--primary" wx:if="{{item.isNew}}">新增</text>
+              <text class="tag tag--default" wx:if="{{item.isRemoved}}">移除</text>
+            </view>
+            <view class="exercise-compare__data" wx:if="{{!item.isNew && !item.isRemoved}}">
+              <view class="exercise-compare__stat">
+                <text class="label">容量</text>
+                <text class="exercise-compare__change {{item.volumeChange >= 0 ? 'text-success' : 'text-danger'}}">
+                  {{item.volumeChange >= 0 ? '+' : ''}}{{item.volumeChange}}kg
+                </text>
+              </view>
+              <view class="exercise-compare__stat" wx:if="{{item.weightChange !== 0}}">
+                <text class="label">最大重量</text>
+                <text class="exercise-compare__change {{item.weightChange >= 0 ? 'text-success' : 'text-danger'}}">
+                  {{item.weightChange >= 0 ? '+' : ''}}{{item.weightChange}}kg
+                </text>
+              </view>
+            </view>
+            <view class="exercise-compare__data" wx:if="{{item.isNew}}">
+              <text class="label">容量: {{item.currentVolume}}kg</text>
+            </view>
+            <view class="exercise-compare__data" wx:if="{{item.isRemoved}}">
+              <text class="label text-muted">上次: {{item.prevVolume}}kg</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+
+<!-- 分享预览弹窗 -->
+<view class="share-overlay {{showShareModal ? 'share-overlay--show' : ''}}" bindtap="hideShareModal">
+  <view class="share-modal card" catchtap="noop">
+    <view class="share-modal__header">
+      <text class="share-modal__title">分享训练</text>
+      <button class="btn btn--ghost" bindtap="hideShareModal">关闭</button>
+    </view>
+
+    <view class="share-preview">
+      <image class="share-preview__image" src="{{shareImagePath}}" mode="aspectFit" wx:if="{{shareImagePath}}"></image>
+      <view class="share-preview__loading" wx:else>
+        <text>生成中...</text>
+      </view>
+    </view>
+
+    <view class="share-modal__actions">
+      <button class="btn btn--primary flex-1" bindtap="saveShareImage">保存到相册</button>
+    </view>
+  </view>
+</view>

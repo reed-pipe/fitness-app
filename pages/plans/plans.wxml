@@ -1,0 +1,333 @@
+<!--
+  铁血训练 - 训练计划页面
+-->
+<view class="page">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-header__title">训练计划</text>
+    <text class="page-header__desc">选择模板快速开始</text>
+  </view>
+
+  <!-- 预设模板 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">推荐模板</text>
+    </view>
+
+    <view class="template-list">
+      <view
+        wx:for="{{templates}}"
+        wx:key="id"
+        class="template-item card"
+        bindtap="startTemplate"
+        bindlongpress="onTemplateLongPress"
+        data-template="{{item}}"
+      >
+        <view class="template-item__header">
+          <view class="template-item__title">
+            <text class="template-item__name">{{item.name}}</text>
+            <text class="tag tag--secondary" wx:if="{{item.isCustom}}">自定义</text>
+          </view>
+          <text class="tag tag--primary">{{item.exercises.length}} 动作</text>
+        </view>
+        <view class="template-item__muscles">
+          <text
+            wx:for="{{item.muscles}}"
+            wx:for-item="muscle"
+            wx:key="*this"
+            class="template-item__muscle"
+          >{{muscleGroups[muscle]}}</text>
+        </view>
+        <view class="template-item__footer">
+          <text class="text-primary">开始训练 →</text>
+          <text class="text-muted" wx:if="{{item.isCustom}}">长按编辑/删除</text>
+          <button class="template-copy-btn" wx:if="{{!item.isCustom}}" catchtap="duplicateTemplate" data-template="{{item}}">复制</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 常用动作快捷栏 -->
+  <view class="section" wx:if="{{frequentExercises.length > 0}}">
+    <view class="section-title">
+      <text class="section-title__text">常用动作</text>
+      <text class="section-title__badge label">最近30天</text>
+    </view>
+    <scroll-view class="frequent-exercises" scroll-x>
+      <view
+        wx:for="{{frequentExercises}}"
+        wx:key="id"
+        class="frequent-exercise-item"
+        bindtap="showExerciseProgress"
+        data-exercise="{{item}}"
+      >
+        <text class="frequent-exercise-item__name">{{item.name}}</text>
+        <text class="frequent-exercise-item__muscle label">{{muscleGroups[item.muscle]}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 周训练计划 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">周训练计划</text>
+    </view>
+
+    <view class="week-plan card">
+      <view
+        wx:for="{{weekdays}}"
+        wx:key="index"
+        class="week-plan__day {{index === 0 || index === 6 ? 'week-plan__day--weekend' : ''}}"
+        bindtap="showWeekPlanEditor"
+        data-day="{{index}}"
+      >
+        <text class="week-plan__day-name">{{item}}</text>
+        <text class="week-plan__template {{weekPlan[index] ? '' : 'week-plan__template--empty'}}">
+          {{weekPlan[index] || '休息'}}
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <!-- PR 记录榜入口 -->
+  <view class="pr-entry card" bindtap="showPRBoard">
+    <view class="pr-entry__icon">🏆</view>
+    <view class="pr-entry__info">
+      <text class="pr-entry__title">个人最佳记录榜</text>
+      <text class="pr-entry__desc label">查看所有动作的PR和估算1RM</text>
+    </view>
+    <text class="pr-entry__arrow text-primary">→</text>
+  </view>
+
+  <!-- 动作库 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">动作库</text>
+    </view>
+
+    <!-- 部位筛选 -->
+    <scroll-view class="muscle-filter" scroll-x>
+      <view
+        wx:for="{{muscleList}}"
+        wx:key="id"
+        class="muscle-filter__item {{currentMuscle === item.id ? 'muscle-filter__item--active' : ''}}"
+        bindtap="selectMuscle"
+        data-muscle="{{item.id}}"
+      >
+        {{item.name}}
+      </view>
+    </scroll-view>
+
+    <!-- 动作列表 -->
+    <view class="exercise-library card">
+      <!-- 加载状态 -->
+      <view class="library-loading" wx:if="{{isLoadingExercises}}">
+        <view class="loading-spinner"></view>
+        <text class="loading-text label">加载中...</text>
+      </view>
+
+      <view
+        wx:for="{{currentExercises}}"
+        wx:key="id"
+        class="library-item"
+        bindtap="showExerciseProgress"
+        data-exercise="{{item}}"
+        wx:if="{{!isLoadingExercises}}"
+      >
+        <view class="library-item__info">
+          <text class="library-item__name">{{item.name}}</text>
+          <text class="library-item__custom tag tag--default" wx:if="{{item.isCustom}}">自定义</text>
+        </view>
+        <view class="library-item__stats" wx:if="{{item.pr}}">
+          <view class="library-item__pr">
+            <text class="num num--sm text-primary">{{item.pr}}</text>
+            <text class="label--sm">kg</text>
+          </view>
+          <view class="library-item__1rm" wx:if="{{item.estimated1RM}}">
+            <text class="num num--sm">{{item.estimated1RM}}</text>
+            <text class="label--sm">1RM</text>
+          </view>
+        </view>
+        <text class="library-item__arrow text-muted" wx:else>→</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 模板编辑器弹窗 -->
+<view class="template-editor-overlay {{showTemplateEditor ? 'template-editor-overlay--show' : ''}}" bindtap="hideTemplateEditor">
+  <view class="template-editor-modal card" catchtap="noop">
+    <view class="template-editor__header">
+      <text class="template-editor__title">{{templateEditorMode === 'edit' ? '编辑模板' : '新建模板'}}</text>
+      <button class="btn btn--ghost" bindtap="hideTemplateEditor">取消</button>
+    </view>
+
+    <view class="template-editor__form" wx:if="{{editingTemplate}}">
+      <!-- 模板名称 -->
+      <view class="template-editor__field">
+        <text class="template-editor__label">模板名称</text>
+        <input
+          class="template-editor__input input"
+          value="{{editingTemplate.name}}"
+          placeholder="输入模板名称"
+          bindinput="onTemplateNameInput"
+        />
+      </view>
+
+      <!-- 动作列表 -->
+      <view class="template-editor__field">
+        <text class="template-editor__label">动作列表 ({{editingTemplate.exercises.length}})</text>
+        <view class="template-editor__exercises">
+          <view
+            wx:for="{{editingTemplate.exercises}}"
+            wx:key="*this"
+            class="template-editor__exercise-item"
+          >
+            <view class="template-editor__exercise-info">
+              <text class="template-editor__exercise-order">{{index + 1}}</text>
+              <text class="template-editor__exercise-name">{{item}}</text>
+            </view>
+            <view class="template-editor__exercise-actions">
+              <button class="template-editor__move-btn" catchtap="moveExerciseInTemplate" data-index="{{index}}" data-direction="up" wx:if="{{index > 0}}">↑</button>
+              <button class="template-editor__move-btn" catchtap="moveExerciseInTemplate" data-index="{{index}}" data-direction="down" wx:if="{{index < editingTemplate.exercises.length - 1}}">↓</button>
+              <button class="template-editor__remove-btn" catchtap="removeExerciseFromTemplate" data-index="{{index}}">×</button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="template-editor__actions">
+      <button class="btn btn--secondary flex-1" bindtap="hideTemplateEditor">取消</button>
+      <button class="btn btn--primary flex-1" bindtap="saveTemplateEdit">保存</button>
+    </view>
+  </view>
+</view>
+
+<!-- PR 记录榜弹窗 -->
+<view class="pr-board-overlay {{showPRBoard ? 'pr-board-overlay--show' : ''}}" bindtap="hidePRBoard">
+  <view class="pr-board-modal card" catchtap="noop">
+    <view class="pr-board__header">
+      <text class="pr-board__title">🏆 个人最佳记录榜</text>
+      <button class="btn btn--ghost" bindtap="hidePRBoard">关闭</button>
+    </view>
+
+    <scroll-view class="pr-board__content" scroll-y wx:if="{{allPRs.length > 0}}">
+      <view wx:for="{{allPRs}}" wx:key="muscleId" class="pr-board__group">
+        <text class="pr-board__group-title">{{item.muscleName}}</text>
+        <view class="pr-board__list">
+          <view wx:for="{{item.exercises}}" wx:for-item="ex" wx:key="id" class="pr-board__item">
+            <text class="pr-board__item-name">{{ex.name}}</text>
+            <view class="pr-board__item-stats">
+              <view class="pr-board__stat">
+                <text class="num num--sm text-primary">{{ex.maxWeight}}</text>
+                <text class="label--sm">kg</text>
+              </view>
+              <view class="pr-board__stat" wx:if="{{ex.estimated1RM}}">
+                <text class="num num--sm">{{ex.estimated1RM}}</text>
+                <text class="label--sm">1RM</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="pr-board__empty" wx:else>
+      <text class="pr-board__empty-icon">📊</text>
+      <text class="pr-board__empty-text">还没有训练记录</text>
+    </view>
+  </view>
+</view>
+
+<!-- 周计划设置弹窗 -->
+<view class="weekplan-overlay {{showWeekPlanModal ? 'weekplan-overlay--show' : ''}}" bindtap="hideWeekPlanModal">
+  <view class="weekplan-modal card" catchtap="noop">
+    <view class="weekplan-modal__header">
+      <text class="weekplan-modal__title">设置 {{weekdays[editingDay]}} 训练</text>
+      <button class="btn btn--ghost" bindtap="hideWeekPlanModal">关闭</button>
+    </view>
+
+    <scroll-view class="weekplan-modal__list" scroll-y>
+      <!-- 休息选项 -->
+      <view class="weekplan-option" bindtap="clearDayPlan">
+        <text class="weekplan-option__icon">😴</text>
+        <text class="weekplan-option__name">休息日</text>
+      </view>
+
+      <!-- 模板选项 -->
+      <view
+        wx:for="{{templates}}"
+        wx:key="id"
+        class="weekplan-option"
+        bindtap="selectTemplateForDay"
+        data-template="{{item}}"
+      >
+        <text class="weekplan-option__icon">💪</text>
+        <view class="weekplan-option__info">
+          <text class="weekplan-option__name">{{item.name}}</text>
+          <text class="weekplan-option__count label">{{item.exercises.length}} 动作</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+
+<!-- 进步曲线弹窗 -->
+<view class="progress-overlay {{showProgress ? 'progress-overlay--show' : ''}}" bindtap="hideProgress">
+  <view class="progress-modal card" catchtap="noop">
+    <view class="progress-modal__header">
+      <text class="progress-modal__title">{{progressData.name}}</text>
+      <button class="btn btn--ghost" bindtap="hideProgress">关闭</button>
+    </view>
+
+    <!-- PR 展示 -->
+    <view class="progress-pr" wx:if="{{progressData.maxWeight}}">
+      <view class="progress-pr__main">
+        <text class="num num--xl text-primary">{{progressData.maxWeight}}</text>
+        <text class="label">kg 最大重量</text>
+      </view>
+    </view>
+
+    <!-- 进步图表 -->
+    <view class="progress-chart" wx:if="{{progressData.history.length > 0}}">
+      <text class="progress-chart__title label">重量变化</text>
+      <view class="chart-container">
+        <view class="chart-bars">
+          <view
+            wx:for="{{progressData.history}}"
+            wx:key="date"
+            class="chart-bar-item"
+          >
+            <view class="chart-bar-value" style="height: {{item.heightPercent}}%">
+              <text class="chart-bar-weight">{{item.weight}}</text>
+            </view>
+            <text class="chart-bar-date">{{item.dateShort}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 历史记录 -->
+    <view class="progress-history" wx:if="{{progressData.history.length > 0}}">
+      <text class="progress-history__title label">最近记录</text>
+      <view class="progress-history__list">
+        <view
+          wx:for="{{progressData.history}}"
+          wx:key="date"
+          class="progress-history__item"
+        >
+          <text class="progress-history__date label">{{item.dateFull}}</text>
+          <text class="progress-history__weight num">{{item.weight}}kg × {{item.reps}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="progress-empty" wx:if="{{progressData.history.length === 0}}">
+      <text class="progress-empty__icon">📈</text>
+      <text class="progress-empty__text">还没有训练记录</text>
+      <text class="progress-empty__hint label">完成训练后这里会显示进步曲线</text>
+    </view>
+  </view>
+</view>

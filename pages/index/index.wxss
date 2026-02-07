@@ -1,0 +1,620 @@
+/**
+ * 铁血训练 - 首页样式
+ */
+
+.page {
+  min-height: 100vh;
+  padding: var(--spacing-lg);
+  padding-bottom: 180rpx;
+}
+
+/* ===== 顶部 ===== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-lg);
+}
+
+.header__title {
+  font-size: 48rpx;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.header__date {
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+
+/* ===== 每日激励语 ===== */
+.quote-card {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  background: linear-gradient(135deg, #FFF5E6 0%, #FFFAF5 50%, var(--color-bg-card) 100%);
+  border-left: 6rpx solid var(--color-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+.quote-card::before {
+  content: '"';
+  position: absolute;
+  top: -20rpx;
+  right: 20rpx;
+  font-size: 160rpx;
+  font-family: Georgia, serif;
+  color: rgba(255, 107, 44, 0.08);
+  line-height: 1;
+}
+
+.quote-card__icon {
+  font-size: 40rpx;
+  margin-right: var(--spacing-md);
+  flex-shrink: 0;
+  animation: quote-pulse 2s ease-in-out infinite;
+}
+
+@keyframes quote-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.quote-card__content {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.quote-card__text {
+  display: block;
+  font-size: 28rpx;
+  line-height: 1.7;
+  color: var(--color-text-primary);
+  font-style: italic;
+  margin-bottom: 12rpx;
+  font-weight: 500;
+}
+
+.quote-card__author {
+  display: block;
+  text-align: right;
+  font-size: 24rpx;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* ===== 骨架屏加载 ===== */
+.skeleton-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.skeleton-card {
+  padding: var(--spacing-xl);
+}
+
+.skeleton-line {
+  background: linear-gradient(90deg, var(--color-bg-input) 25%, var(--color-bg) 50%, var(--color-bg-input) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.skeleton-line:last-child {
+  margin-bottom: 0;
+}
+
+.skeleton-line--lg {
+  height: 48rpx;
+  width: 60%;
+}
+
+.skeleton-line--md {
+  height: 36rpx;
+  width: 80%;
+}
+
+.skeleton-line--sm {
+  height: 28rpx;
+  width: 40%;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ===== 今日计划 ===== */
+.today-plan {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-bg-card) 100%);
+}
+
+.today-plan:active {
+  opacity: 0.9;
+}
+
+.today-plan__icon {
+  font-size: 48rpx;
+  margin-right: var(--spacing-md);
+}
+
+.today-plan__info {
+  flex: 1;
+}
+
+.today-plan__label {
+  display: block;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  margin-bottom: 4rpx;
+}
+
+.today-plan__name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.today-plan__action {
+  font-weight: 500;
+}
+
+/* ===== 目标进度 ===== */
+.goal-progress {
+  margin-bottom: var(--spacing-lg);
+}
+
+.goal-progress__bar {
+  height: 12rpx;
+  background: var(--color-bg-input);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-bottom: var(--spacing-sm);
+}
+
+.goal-progress__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+  border-radius: var(--radius-full);
+  transition: width 0.5s ease;
+}
+
+.goal-progress__text {
+  display: block;
+  text-align: center;
+}
+
+/* ===== 统计卡片 ===== */
+.stats-card {
+  margin-bottom: var(--spacing-xl);
+  padding: var(--spacing-xl);
+}
+
+.stats-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.stats-card__title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.stats-card__grid {
+  display: flex;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg) 0;
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.stat-item {
+  flex: 1;
+}
+
+.stat-item__value {
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.stat-item__label {
+  display: block;
+}
+
+/* ===== 部位进度 ===== */
+.muscle-progress {
+  padding-top: var(--spacing-lg);
+}
+
+.muscle-progress__title {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+}
+
+.muscle-progress__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.muscle-chip {
+  padding: 12rpx 24rpx;
+  background: var(--color-bg-input);
+  border-radius: var(--radius-full);
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+  transition: all 0.2s;
+}
+
+.muscle-chip--active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.muscle-chip__icon {
+  margin-left: 4rpx;
+  font-size: 20rpx;
+}
+
+/* ===== 连续训练日历 ===== */
+.streak-card {
+  margin-bottom: var(--spacing-xl);
+  padding: var(--spacing-lg);
+}
+
+.streak-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-lg);
+}
+
+.streak-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.streak-card__icon {
+  font-size: 40rpx;
+  animation: flame-pulse 1s ease-in-out infinite;
+}
+
+@keyframes flame-pulse {
+  0%, 100% { transform: scale(1) rotate(-5deg); }
+  50% { transform: scale(1.15) rotate(5deg); }
+}
+
+.streak-card__count {
+  font-size: 48rpx;
+}
+
+.streak-card__label {
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+}
+
+.streak-calendar {
+  display: flex;
+  justify-content: space-between;
+  gap: 4rpx;
+  overflow-x: auto;
+}
+
+.streak-day {
+  flex: 1;
+  min-width: 44rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.streak-day__weekday {
+  font-size: 20rpx;
+  color: var(--color-text-muted);
+}
+
+.streak-day__dot {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  background: var(--color-bg-input);
+  transition: all 0.3s ease;
+}
+
+.streak-day--trained .streak-day__dot {
+  background: var(--color-success);
+  box-shadow: 0 0 8rpx rgba(76, 175, 80, 0.5);
+}
+
+.streak-day--today .streak-day__dot {
+  border: 3rpx solid var(--color-primary);
+  box-sizing: border-box;
+}
+
+.streak-day--today.streak-day--trained .streak-day__dot {
+  background: var(--color-primary);
+  box-shadow: 0 0 12rpx rgba(255, 107, 44, 0.5);
+}
+
+.streak-day__date {
+  font-size: 18rpx;
+  color: var(--color-text-muted);
+}
+
+.streak-day--today .streak-day__date {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* ===== 继续训练卡片 ===== */
+.continue-workout {
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background: linear-gradient(135deg, #FFF5E6 0%, var(--color-bg-card) 100%);
+  border: 2rpx solid var(--color-primary);
+}
+
+.continue-workout__header {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.continue-workout__icon {
+  font-size: 48rpx;
+  margin-right: var(--spacing-md);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.continue-workout__info {
+  flex: 1;
+}
+
+.continue-workout__label {
+  display: block;
+  font-size: 24rpx;
+  color: var(--color-primary);
+  font-weight: 500;
+  margin-bottom: 4rpx;
+}
+
+.continue-workout__name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 4rpx;
+}
+
+.continue-workout__meta {
+  display: block;
+}
+
+.continue-workout__actions {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.continue-workout__actions .btn {
+  flex: 1;
+}
+
+/* ===== 今日推荐卡片 ===== */
+.today-recommend {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-bg-card) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.today-recommend::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 107, 44, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.today-recommend:active {
+  opacity: 0.9;
+}
+
+.today-recommend__badge {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  font-size: 20rpx;
+}
+
+.today-recommend__content {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.today-recommend__title {
+  display: block;
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  margin-bottom: 4rpx;
+}
+
+.today-recommend__desc {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.today-recommend__reason {
+  display: block;
+  font-size: 24rpx;
+}
+
+.today-recommend__action {
+  font-weight: 500;
+  margin-left: var(--spacing-md);
+}
+
+/* ===== 区块 ===== */
+.section {
+  margin-bottom: var(--spacing-xl);
+}
+
+/* ===== 模板网格 ===== */
+.template-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.template-card {
+  width: calc(50% - var(--spacing-md) / 2);
+  padding: var(--spacing-lg);
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.template-card:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-md);
+}
+
+.template-card__icon {
+  width: 80rpx;
+  height: 80rpx;
+  margin: 0 auto var(--spacing-sm);
+  background: var(--color-primary-light);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.template-card__emoji {
+  font-size: 40rpx;
+}
+
+.template-card__name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 4rpx;
+}
+
+.template-card__count {
+  display: block;
+}
+
+/* ===== 历史记录 ===== */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.history-card {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-lg);
+}
+
+.history-card:active {
+  background: var(--color-bg);
+}
+
+.history-card__left {
+  margin-right: var(--spacing-lg);
+  padding-right: var(--spacing-lg);
+  border-right: 2rpx solid var(--color-divider);
+}
+
+.history-card__center {
+  flex: 1;
+}
+
+.history-card__name {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 4rpx;
+}
+
+.history-card__right {
+  text-align: right;
+}
+
+/* ===== 空状态 ===== */
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-xl) var(--spacing-lg);
+  background: linear-gradient(180deg, var(--color-bg-card) 0%, var(--color-primary-light) 100%);
+  border: 2rpx dashed var(--color-border);
+}
+
+.empty-state__icon {
+  font-size: 96rpx;
+  display: block;
+  margin-bottom: var(--spacing-lg);
+  animation: empty-float 3s ease-in-out infinite;
+}
+
+@keyframes empty-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16rpx); }
+}
+
+.empty-state__title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+  color: var(--color-text-primary);
+}
+
+.empty-state__desc {
+  display: block;
+  line-height: 1.6;
+}
+
+.empty-state__hint {
+  display: block;
+  margin-top: var(--spacing-md);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* ===== 底部按钮 ===== */
+.bottom-action {
+  position: fixed;
+  left: var(--spacing-lg);
+  right: var(--spacing-lg);
+  bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+}
+
+.bottom-action .btn {
+  box-shadow: var(--shadow-lg);
+}

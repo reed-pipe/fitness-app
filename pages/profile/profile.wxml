@@ -1,0 +1,367 @@
+<!--
+  铁血训练 - 个人页面
+-->
+<view class="page {{currentTheme === 'dark' ? 'dark' : ''}}">
+  <!-- 用户卡片 -->
+  <view class="profile-card card">
+    <view class="profile-card__avatar">
+      <text class="profile-card__initial">💪</text>
+    </view>
+    <view class="profile-card__info">
+      <text class="profile-card__name">健身达人</text>
+      <text class="profile-card__since label">开始于 {{joinDate}}</text>
+    </view>
+  </view>
+
+  <!-- 累计数据 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">累计数据</text>
+    </view>
+
+    <view class="stats-grid">
+      <view class="stat-card card">
+        <text class="stat-card__value num num--lg text-primary">{{allTimeStats.workouts}}</text>
+        <text class="stat-card__label label">训练次数</text>
+      </view>
+      <view class="stat-card card">
+        <text class="stat-card__value num num--lg">{{allTimeStats.sets}}</text>
+        <text class="stat-card__label label">总组数</text>
+      </view>
+      <view class="stat-card card stat-card--wide">
+        <text class="stat-card__value num num--lg">{{allTimeStats.volume}}</text>
+        <text class="stat-card__label label">总容量 kg</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成就系统 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">成就</text>
+      <text class="section-title__count label">{{unlockedCount}}/{{totalAchievements}}</text>
+    </view>
+
+    <view class="achievements-grid">
+      <view
+        wx:for="{{achievements}}"
+        wx:key="id"
+        class="achievement-item {{item.unlocked ? 'achievement-item--unlocked' : 'achievement-item--locked'}}"
+      >
+        <text class="achievement-item__icon">{{item.unlocked ? item.icon : '🔒'}}</text>
+        <text class="achievement-item__name">{{item.name}}</text>
+        <text class="achievement-item__desc label">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 体重记录 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">体重记录</text>
+      <view class="section-title__actions">
+        <text class="section-title__action" bindtap="showWeightHistory" wx:if="{{currentWeight}}">历史</text>
+        <text class="section-title__action" bindtap="addWeight">+ 记录</text>
+      </view>
+    </view>
+
+    <view class="weight-card card" wx:if="{{currentWeight}}">
+      <view class="weight-card__header">
+        <view class="weight-card__current">
+          <text class="num num--xl text-primary">{{currentWeight}}</text>
+          <text class="label">kg</text>
+        </view>
+        <view class="weight-card__change" wx:if="{{weightChange !== null}}">
+          <text class="tag {{weightChange >= 0 ? 'tag--success' : 'tag--primary'}}">
+            {{weightChange >= 0 ? '+' : ''}}{{weightChange}} kg
+          </text>
+          <text class="label">较上周</text>
+        </view>
+      </view>
+
+      <!-- 体重趋势图 -->
+      <view class="weight-chart" wx:if="{{weightHistory.length > 1}}">
+        <view class="weight-chart__bars">
+          <view
+            wx:for="{{weightHistory}}"
+            wx:key="index"
+            class="weight-chart__item"
+          >
+            <view class="weight-chart__bar" style="height: {{item.heightPercent}}%">
+              <text class="weight-chart__value">{{item.weight}}</text>
+            </view>
+            <text class="weight-chart__date">{{item.dateShort}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-card card" wx:else bindtap="addWeight">
+      <text class="empty-card__icon">⚖️</text>
+      <text class="empty-card__text">点击记录体重</text>
+    </view>
+  </view>
+
+  <!-- 身体围度 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">身体围度</text>
+      <text class="section-title__action" bindtap="showMeasurementModal">+ 记录</text>
+    </view>
+
+    <view class="measurements-card card" wx:if="{{latestMeasurements}}">
+      <view class="measurement-grid">
+        <view class="measurement-item">
+          <text class="measurement-item__value num num--md">{{latestMeasurements.chest || '-'}}</text>
+          <text class="measurement-item__label label">胸围 cm</text>
+          <text class="measurement-item__trend {{measurementTrend.chest >= 0 ? 'text-success' : 'text-primary'}}" wx:if="{{measurementTrend && measurementTrend.chest !== null}}">
+            {{measurementTrend.chest >= 0 ? '+' : ''}}{{measurementTrend.chest}}
+          </text>
+        </view>
+        <view class="measurement-item">
+          <text class="measurement-item__value num num--md">{{latestMeasurements.arm || '-'}}</text>
+          <text class="measurement-item__label label">臂围 cm</text>
+          <text class="measurement-item__trend {{measurementTrend.arm >= 0 ? 'text-success' : 'text-primary'}}" wx:if="{{measurementTrend && measurementTrend.arm !== null}}">
+            {{measurementTrend.arm >= 0 ? '+' : ''}}{{measurementTrend.arm}}
+          </text>
+        </view>
+        <view class="measurement-item">
+          <text class="measurement-item__value num num--md">{{latestMeasurements.waist || '-'}}</text>
+          <text class="measurement-item__label label">腰围 cm</text>
+          <text class="measurement-item__trend {{measurementTrend.waist <= 0 ? 'text-success' : 'text-primary'}}" wx:if="{{measurementTrend && measurementTrend.waist !== null}}">
+            {{measurementTrend.waist >= 0 ? '+' : ''}}{{measurementTrend.waist}}
+          </text>
+        </view>
+        <view class="measurement-item">
+          <text class="measurement-item__value num num--md">{{latestMeasurements.thigh || '-'}}</text>
+          <text class="measurement-item__label label">腿围 cm</text>
+          <text class="measurement-item__trend {{measurementTrend.thigh >= 0 ? 'text-success' : 'text-primary'}}" wx:if="{{measurementTrend && measurementTrend.thigh !== null}}">
+            {{measurementTrend.thigh >= 0 ? '+' : ''}}{{measurementTrend.thigh}}
+          </text>
+        </view>
+      </view>
+      <view class="measurements-date" wx:if="{{latestMeasurements.dateFormatted}}">
+        <text class="label">更新于 {{latestMeasurements.dateFormatted}}</text>
+      </view>
+    </view>
+
+    <view class="empty-card card" wx:else bindtap="showMeasurementModal">
+      <text class="empty-card__icon">📐</text>
+      <text class="empty-card__text">点击记录身体围度</text>
+    </view>
+  </view>
+
+  <!-- 设置 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">设置</text>
+    </view>
+
+    <view class="settings-card card">
+      <view class="settings-item" bindtap="setRestTimer">
+        <text class="settings-item__icon">⏱️</text>
+        <view class="settings-item__content">
+          <text class="settings-item__label">休息时间</text>
+          <text class="settings-item__value label">{{settings.restTimerDefault}} 秒</text>
+        </view>
+        <text class="settings-item__arrow text-muted">→</text>
+      </view>
+
+      <view class="settings-item" bindtap="setWeightUnit">
+        <text class="settings-item__icon">📏</text>
+        <view class="settings-item__content">
+          <text class="settings-item__label">重量单位</text>
+          <text class="settings-item__value label">{{settings.weightUnit}}</text>
+        </view>
+        <text class="settings-item__arrow text-muted">→</text>
+      </view>
+
+      <view class="settings-item" bindtap="setWeeklyGoal">
+        <text class="settings-item__icon">🎯</text>
+        <view class="settings-item__content">
+          <text class="settings-item__label">每周目标</text>
+          <text class="settings-item__value label">{{settings.weeklyGoal || 4}} 次/周</text>
+        </view>
+        <text class="settings-item__arrow text-muted">→</text>
+      </view>
+
+      <view class="settings-item" bindtap="setReminder">
+        <text class="settings-item__icon">🔔</text>
+        <view class="settings-item__content">
+          <text class="settings-item__label">训练提醒</text>
+          <text class="settings-item__value label">{{settings.reminderEnabled ? settings.reminderTime : '关闭'}}</text>
+        </view>
+        <text class="settings-item__arrow text-muted">→</text>
+      </view>
+
+      <view class="settings-item" bindtap="toggleTheme">
+        <text class="settings-item__icon">{{currentTheme === 'dark' ? '🌙' : '☀️'}}</text>
+        <view class="settings-item__content">
+          <text class="settings-item__label">深色模式</text>
+          <text class="settings-item__value label">{{currentTheme === 'dark' ? '开启' : '关闭'}}</text>
+        </view>
+        <text class="settings-item__arrow text-muted">→</text>
+      </view>
+
+      <view class="settings-item" bindtap="exportData">
+        <text class="settings-item__icon">📤</text>
+        <view class="settings-item__content">
+          <text class="settings-item__label">导出数据</text>
+          <text class="settings-item__value label">{{isExporting ? '导出中...' : '训练记录/体重'}}</text>
+        </view>
+        <text class="settings-item__arrow text-muted">→</text>
+      </view>
+
+    </view>
+  </view>
+
+  <!-- 版本 -->
+  <view class="footer">
+    <text class="footer__version label">铁血训练 v1.0.0</text>
+  </view>
+</view>
+
+<!-- 体重输入弹窗 -->
+<view class="modal-overlay {{showWeightModal ? 'modal-overlay--show' : ''}}">
+  <view class="modal-backdrop" bindtap="hideWeightModal"></view>
+  <view class="modal-content card">
+    <text class="modal-title">记录体重</text>
+    <view class="modal-input">
+      <input
+        class="modal-input__field"
+        type="digit"
+        value="{{weightInput}}"
+        placeholder="0.0"
+        bindinput="onWeightInput"
+      />
+      <text class="modal-input__unit label">kg</text>
+    </view>
+    <view class="modal-actions">
+      <button class="btn btn--secondary flex-1" bindtap="hideWeightModal">取消</button>
+      <button class="btn btn--primary flex-1" bindtap="saveWeight">保存</button>
+    </view>
+  </view>
+</view>
+
+<!-- 围度输入弹窗 -->
+<view class="modal-overlay {{showMeasurementModal ? 'modal-overlay--show' : ''}}">
+  <view class="modal-backdrop" bindtap="hideMeasurementModal"></view>
+  <view class="modal-content card">
+    <text class="modal-title">记录身体围度</text>
+
+    <view class="modal-input-group">
+      <view class="modal-input-row">
+        <text class="modal-input-row__label">胸围</text>
+        <input
+          class="modal-input-row__field"
+          type="digit"
+          value="{{measurementInput.chest}}"
+          placeholder="0"
+          bindinput="onMeasurementInput"
+          data-field="chest"
+        />
+        <text class="modal-input-row__unit label">cm</text>
+      </view>
+
+      <view class="modal-input-row">
+        <text class="modal-input-row__label">臂围</text>
+        <input
+          class="modal-input-row__field"
+          type="digit"
+          value="{{measurementInput.arm}}"
+          placeholder="0"
+          bindinput="onMeasurementInput"
+          data-field="arm"
+        />
+        <text class="modal-input-row__unit label">cm</text>
+      </view>
+
+      <view class="modal-input-row">
+        <text class="modal-input-row__label">腰围</text>
+        <input
+          class="modal-input-row__field"
+          type="digit"
+          value="{{measurementInput.waist}}"
+          placeholder="0"
+          bindinput="onMeasurementInput"
+          data-field="waist"
+        />
+        <text class="modal-input-row__unit label">cm</text>
+      </view>
+
+      <view class="modal-input-row">
+        <text class="modal-input-row__label">腿围</text>
+        <input
+          class="modal-input-row__field"
+          type="digit"
+          value="{{measurementInput.thigh}}"
+          placeholder="0"
+          bindinput="onMeasurementInput"
+          data-field="thigh"
+        />
+        <text class="modal-input-row__unit label">cm</text>
+      </view>
+    </view>
+
+    <view class="modal-actions">
+      <button class="btn btn--secondary flex-1" bindtap="hideMeasurementModal">取消</button>
+      <button class="btn btn--primary flex-1" bindtap="saveMeasurement">保存</button>
+    </view>
+  </view>
+</view>
+
+<!-- 体重历史列表弹窗 -->
+<view class="modal-overlay {{showWeightHistoryModal ? 'modal-overlay--show' : ''}}" bindtap="hideWeightHistory">
+  <view class="modal-content modal-content--tall card" catchtap="noop">
+    <view class="modal-header">
+      <text class="modal-title">体重历史</text>
+      <button class="btn btn--ghost" bindtap="hideWeightHistory">关闭</button>
+    </view>
+
+    <scroll-view class="weight-history-list" scroll-y>
+      <view
+        wx:for="{{allWeightHistory}}"
+        wx:key="_id"
+        class="weight-history-item"
+      >
+        <view class="weight-history-item__info">
+          <text class="weight-history-item__date">{{item.dateFull}}</text>
+          <text class="weight-history-item__weight num">{{item.weight}} kg</text>
+        </view>
+        <button class="weight-history-item__delete" catchtap="deleteWeightRecord" data-id="{{item._id}}">
+          <text class="text-danger">删除</text>
+        </button>
+      </view>
+
+      <view class="weight-history-empty" wx:if="{{allWeightHistory.length === 0}}">
+        <text class="label">暂无记录</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+
+<!-- 成就解锁动画 -->
+<view class="achievement-unlock-overlay {{showAchievementUnlock ? 'achievement-unlock-overlay--show' : ''}}" wx:if="{{showAchievementUnlock}}" bindtap="hideAchievementAnimation">
+  <view class="achievement-unlock-content">
+    <!-- 光芒效果 -->
+    <view class="achievement-unlock-rays"></view>
+
+    <!-- 粒子效果 -->
+    <view class="achievement-unlock-particles">
+      <view class="particle particle--1">✨</view>
+      <view class="particle particle--2">⭐</view>
+      <view class="particle particle--3">✨</view>
+      <view class="particle particle--4">⭐</view>
+      <view class="particle particle--5">✨</view>
+    </view>
+
+    <!-- 成就内容 -->
+    <view class="achievement-unlock-badge">
+      <text class="achievement-unlock-icon">{{newUnlockedAchievement.icon}}</text>
+    </view>
+    <text class="achievement-unlock-label">成就解锁!</text>
+    <text class="achievement-unlock-name">{{newUnlockedAchievement.name}}</text>
+    <text class="achievement-unlock-desc label">{{newUnlockedAchievement.desc}}</text>
+  </view>
+</view>
+

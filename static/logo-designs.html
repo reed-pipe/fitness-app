@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>铁血训练 - Logo 设计</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 40px;
+    }
+    h1 { text-align: center; margin-bottom: 40px; color: #FF6B2C; }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      justify-content: center;
+    }
+    .logo-card {
+      background: #2a2a2a;
+      border-radius: 20px;
+      padding: 30px;
+      text-align: center;
+    }
+    .logo-card h3 {
+      margin-top: 20px;
+      color: #FF6B2C;
+    }
+    .logo-card p {
+      color: #888;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    canvas {
+      border-radius: 22%;
+      box-shadow: 0 10px 40px rgba(255, 107, 44, 0.3);
+    }
+    .sizes {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .sizes canvas {
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .download-tip {
+      text-align: center;
+      margin-top: 40px;
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>铁血训练 - Logo 设计方案</h1>
+
+  <div class="container">
+    <!-- 方案1: 杠铃图标 -->
+    <div class="logo-card">
+      <canvas id="logo1" width="240" height="240"></canvas>
+      <h3>方案一：杠铃图标</h3>
+      <p>简约杠铃 + 渐变背景</p>
+      <div class="sizes">
+        <canvas id="logo1-sm" width="64" height="64"></canvas>
+        <canvas id="logo1-md" width="120" height="120"></canvas>
+      </div>
+    </div>
+
+    <!-- 方案2: 铁字设计 -->
+    <div class="logo-card">
+      <canvas id="logo2" width="240" height="240"></canvas>
+      <h3>方案二：铁字设计</h3>
+      <p>艺术字"铁" + 力量感</p>
+      <div class="sizes">
+        <canvas id="logo2-sm" width="64" height="64"></canvas>
+        <canvas id="logo2-md" width="120" height="120"></canvas>
+      </div>
+    </div>
+
+    <!-- 方案3: IR字母 -->
+    <div class="logo-card">
+      <canvas id="logo3" width="240" height="240"></canvas>
+      <h3>方案三：IR 字母</h3>
+      <p>IRON LOG 首字母</p>
+      <div class="sizes">
+        <canvas id="logo3-sm" width="64" height="64"></canvas>
+        <canvas id="logo3-md" width="120" height="120"></canvas>
+      </div>
+    </div>
+
+    <!-- 方案4: 哑铃 + 闪电 -->
+    <div class="logo-card">
+      <canvas id="logo4" width="240" height="240"></canvas>
+      <h3>方案四：力量闪电</h3>
+      <p>哑铃 + 闪电元素</p>
+      <div class="sizes">
+        <canvas id="logo4-sm" width="64" height="64"></canvas>
+        <canvas id="logo4-md" width="120" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <p class="download-tip">右键点击 Canvas 可保存图片，或在浏览器中截图使用</p>
+
+  <script>
+    // 方案1: 杠铃图标
+    function drawLogo1(canvas) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const scale = size / 240;
+
+      // 渐变背景
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#FF6B2C');
+      gradient.addColorStop(1, '#FF8F5C');
+      ctx.fillStyle = gradient;
+      roundRect(ctx, 0, 0, size, size, size * 0.22);
+      ctx.fill();
+
+      // 杠铃
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 8 * scale;
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const barWidth = 120 * scale;
+      const plateWidth = 24 * scale;
+      const plateHeight = 70 * scale;
+
+      // 杠铃杆
+      ctx.beginPath();
+      ctx.moveTo(cx - barWidth/2, cy);
+      ctx.lineTo(cx + barWidth/2, cy);
+      ctx.stroke();
+
+      // 左侧杠铃片
+      ctx.lineWidth = 6 * scale;
+      ctx.fillStyle = '#FFFFFF';
+      roundRect(ctx, cx - barWidth/2 - plateWidth/2, cy - plateHeight/2, plateWidth, plateHeight, 4 * scale);
+      ctx.fill();
+      roundRect(ctx, cx - barWidth/2 + 15*scale - plateWidth/2, cy - plateHeight*0.7/2, plateWidth, plateHeight*0.7, 4 * scale);
+      ctx.fill();
+
+      // 右侧杠铃片
+      roundRect(ctx, cx + barWidth/2 - plateWidth/2, cy - plateHeight/2, plateWidth, plateHeight, 4 * scale);
+      ctx.fill();
+      roundRect(ctx, cx + barWidth/2 - 15*scale - plateWidth/2, cy - plateHeight*0.7/2, plateWidth, plateHeight*0.7, 4 * scale);
+      ctx.fill();
+    }
+
+    // 方案2: 铁字设计
+    function drawLogo2(canvas) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const scale = size / 240;
+
+      // 深色背景
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#1A1A1A');
+      gradient.addColorStop(1, '#2D2D2D');
+      ctx.fillStyle = gradient;
+      roundRect(ctx, 0, 0, size, size, size * 0.22);
+      ctx.fill();
+
+      // 装饰线
+      ctx.strokeStyle = '#FF6B2C';
+      ctx.lineWidth = 4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(20 * scale, 40 * scale);
+      ctx.lineTo(80 * scale, 40 * scale);
+      ctx.stroke();
+
+      // 铁字
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `bold ${120 * scale}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('铁', size/2, size/2 + 5*scale);
+
+      // 底部装饰
+      ctx.fillStyle = '#FF6B2C';
+      ctx.fillRect(size/2 - 50*scale, size - 50*scale, 100*scale, 6*scale);
+    }
+
+    // 方案3: IR 字母
+    function drawLogo3(canvas) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const scale = size / 240;
+
+      // 白色背景
+      ctx.fillStyle = '#FFFFFF';
+      roundRect(ctx, 0, 0, size, size, size * 0.22);
+      ctx.fill();
+
+      // 橙色圆形装饰
+      ctx.fillStyle = '#FFF0E8';
+      ctx.beginPath();
+      ctx.arc(size * 0.7, size * 0.3, 60 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // IR 文字
+      ctx.fillStyle = '#FF6B2C';
+      ctx.font = `900 ${100 * scale}px "Arial Black", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('IR', size/2, size/2);
+
+      // 底部小字
+      ctx.fillStyle = '#1A1A1A';
+      ctx.font = `600 ${18 * scale}px Arial`;
+      ctx.fillText('IRON LOG', size/2, size - 45*scale);
+    }
+
+    // 方案4: 哑铃+闪电
+    function drawLogo4(canvas) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const scale = size / 240;
+
+      // 渐变背景
+      const gradient = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size);
+      gradient.addColorStop(0, '#FF8F5C');
+      gradient.addColorStop(1, '#FF6B2C');
+      ctx.fillStyle = gradient;
+      roundRect(ctx, 0, 0, size, size, size * 0.22);
+      ctx.fill();
+
+      // 哑铃
+      ctx.fillStyle = '#FFFFFF';
+      const cx = size / 2;
+      const cy = size / 2;
+
+      // 哑铃杆
+      roundRect(ctx, cx - 50*scale, cy - 8*scale, 100*scale, 16*scale, 8*scale);
+      ctx.fill();
+
+      // 哑铃片
+      roundRect(ctx, cx - 70*scale, cy - 35*scale, 25*scale, 70*scale, 6*scale);
+      ctx.fill();
+      roundRect(ctx, cx + 45*scale, cy - 35*scale, 25*scale, 70*scale, 6*scale);
+      ctx.fill();
+
+      // 闪电
+      ctx.fillStyle = '#FFD93D';
+      ctx.beginPath();
+      ctx.moveTo(cx + 20*scale, cy - 60*scale);
+      ctx.lineTo(cx - 5*scale, cy - 5*scale);
+      ctx.lineTo(cx + 15*scale, cy - 5*scale);
+      ctx.lineTo(cx - 10*scale, cy + 55*scale);
+      ctx.lineTo(cx + 15*scale, cy + 10*scale);
+      ctx.lineTo(cx - 5*scale, cy + 10*scale);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 辅助函数：圆角矩形
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.arcTo(x + w, y, x + w, y + r, r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+      ctx.lineTo(x + r, y + h);
+      ctx.arcTo(x, y + h, x, y + h - r, r);
+      ctx.lineTo(x, y + r);
+      ctx.arcTo(x, y, x + r, y, r);
+      ctx.closePath();
+    }
+
+    // 绘制所有 logo
+    function drawAll() {
+      // Logo 1
+      drawLogo1(document.getElementById('logo1'));
+      drawLogo1(document.getElementById('logo1-sm'));
+      drawLogo1(document.getElementById('logo1-md'));
+
+      // Logo 2
+      drawLogo2(document.getElementById('logo2'));
+      drawLogo2(document.getElementById('logo2-sm'));
+      drawLogo2(document.getElementById('logo2-md'));
+
+      // Logo 3
+      drawLogo3(document.getElementById('logo3'));
+      drawLogo3(document.getElementById('logo3-sm'));
+      drawLogo3(document.getElementById('logo3-md'));
+
+      // Logo 4
+      drawLogo4(document.getElementById('logo4'));
+      drawLogo4(document.getElementById('logo4-sm'));
+      drawLogo4(document.getElementById('logo4-md'));
+    }
+
+    drawAll();
+  </script>
+</body>
+</html>

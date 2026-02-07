@@ -1,0 +1,732 @@
+/**
+ * 铁血训练 - 个人页面样式
+ */
+
+.page {
+  min-height: 100vh;
+  padding: var(--spacing-lg);
+  padding-bottom: 120rpx;
+}
+
+/* ===== 用户卡片 ===== */
+.profile-card {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-xl);
+  margin-bottom: var(--spacing-xl);
+}
+
+.profile-card__avatar {
+  width: 100rpx;
+  height: 100rpx;
+  background: var(--color-primary-light);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: var(--spacing-lg);
+}
+
+.profile-card__initial {
+  font-size: 48rpx;
+}
+
+.profile-card__name {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  margin-bottom: 4rpx;
+}
+
+/* ===== 区块 ===== */
+.section {
+  margin-bottom: var(--spacing-xl);
+}
+
+/* ===== 统计网格 ===== */
+.stats-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.stat-card {
+  width: calc(50% - var(--spacing-md) / 2);
+  text-align: center;
+  padding: var(--spacing-lg);
+}
+
+.stat-card--wide {
+  width: 100%;
+}
+
+.stat-card__value {
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+/* ===== 体重卡片 ===== */
+.weight-card {
+  padding: var(--spacing-lg);
+}
+
+.weight-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.weight-card__current {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+}
+
+.weight-card__change {
+  text-align: right;
+}
+
+.weight-card__change .tag {
+  margin-bottom: 8rpx;
+}
+
+.weight-card__change .label {
+  display: block;
+}
+
+/* 体重趋势图 */
+.weight-chart {
+  padding-top: var(--spacing-md);
+  border-top: 2rpx solid var(--color-divider);
+}
+
+.weight-chart__bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 200rpx;
+  padding-top: var(--spacing-lg);
+}
+
+.weight-chart__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  max-width: 60rpx;
+}
+
+.weight-chart__bar {
+  width: 100%;
+  max-width: 40rpx;
+  background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 20rpx;
+  transition: height 0.5s ease;
+}
+
+.weight-chart__value {
+  font-size: 18rpx;
+  color: white;
+  font-weight: 600;
+  margin-top: 4rpx;
+}
+
+.weight-chart__date {
+  font-size: 18rpx;
+  color: var(--color-text-muted);
+  margin-top: 8rpx;
+}
+
+/* ===== 空状态卡片 ===== */
+.empty-card {
+  text-align: center;
+  padding: var(--spacing-xl);
+}
+
+.empty-card__icon {
+  font-size: 48rpx;
+  display: block;
+  margin-bottom: var(--spacing-sm);
+}
+
+.empty-card__text {
+  color: var(--color-text-secondary);
+}
+
+/* ===== 设置卡片 ===== */
+.settings-card {
+  padding: 0;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-lg);
+  border-bottom: 2rpx solid var(--color-divider);
+  transition: background 0.2s;
+}
+
+.settings-item:last-child {
+  border-bottom: none;
+}
+
+.settings-item:active {
+  background: var(--color-bg);
+}
+
+.settings-item--danger .settings-item__label {
+  color: var(--color-danger);
+}
+
+.settings-item__icon {
+  font-size: 40rpx;
+  margin-right: var(--spacing-md);
+}
+
+.settings-item__content {
+  flex: 1;
+}
+
+.settings-item__label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 4rpx;
+}
+
+/* ===== 页脚 ===== */
+.footer {
+  text-align: center;
+  padding: var(--spacing-xl) 0;
+}
+
+/* ===== 弹窗 ===== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.modal-overlay--show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  position: relative;
+  width: 80%;
+  max-width: 600rpx;
+  padding: var(--spacing-xl);
+}
+
+.modal-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.modal-input {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+.modal-input__field {
+  width: 200rpx;
+  font-size: 56rpx;
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-primary);
+}
+
+.modal-input__unit {
+  font-size: 32rpx;
+  margin-left: 8rpx;
+}
+
+.modal-actions {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+/* ===== 身体围度 ===== */
+.measurements-card {
+  padding: var(--spacing-lg);
+}
+
+.measurement-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.measurement-item {
+  width: 50%;
+  text-align: center;
+  padding: var(--spacing-md);
+}
+
+.measurement-item__value {
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.measurements-date {
+  text-align: center;
+  padding-top: var(--spacing-md);
+  border-top: 2rpx solid var(--color-divider);
+  margin-top: var(--spacing-md);
+}
+
+/* ===== 围度输入弹窗 ===== */
+.modal-input-group {
+  margin-bottom: var(--spacing-lg);
+}
+
+.modal-input-row {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-md) 0;
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.modal-input-row:last-child {
+  border-bottom: none;
+}
+
+.modal-input-row__label {
+  width: 100rpx;
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+}
+
+.modal-input-row__field {
+  flex: 1;
+  font-size: 36rpx;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.modal-input-row__unit {
+  width: 60rpx;
+  text-align: right;
+}
+
+/* ===== 成就系统 ===== */
+.achievements-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.achievement-item {
+  width: calc(33.333% - var(--spacing-md) * 2 / 3);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.achievement-item--locked {
+  opacity: 0.5;
+  filter: grayscale(0.8);
+}
+
+.achievement-item--unlocked {
+  background: linear-gradient(135deg, #FFF8E1 0%, var(--color-bg-card) 100%);
+  border: 2rpx solid rgba(255, 193, 7, 0.3);
+}
+
+.achievement-item--unlocked::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 215, 0, 0.1) 50%,
+    transparent 70%
+  );
+  animation: achievement-shine 3s infinite;
+}
+
+@keyframes achievement-shine {
+  0% { transform: translateX(-100%) rotate(45deg); }
+  100% { transform: translateX(100%) rotate(45deg); }
+}
+
+.achievement-item--unlocked:active {
+  transform: scale(0.95);
+}
+
+.achievement-item__icon {
+  font-size: 44rpx;
+  display: block;
+  margin-bottom: 8rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.achievement-item--unlocked .achievement-item__icon {
+  animation: achievement-bounce 0.5s ease;
+}
+
+@keyframes achievement-bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.achievement-item__name {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  margin-bottom: 4rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.achievement-item__desc {
+  display: block;
+  font-size: 20rpx;
+  color: var(--color-text-muted);
+  position: relative;
+  z-index: 1;
+}
+
+.section-title__count {
+  font-size: 24rpx;
+}
+
+/* ===== 主题色预览 ===== */
+.settings-item__color-preview {
+  display: flex;
+  gap: 8rpx;
+  margin-top: 8rpx;
+}
+
+.color-dot {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  opacity: 0.5;
+  transition: all 0.2s;
+}
+
+.color-dot--active {
+  opacity: 1;
+  transform: scale(1.2);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
+}
+
+/* ===== 主题色选择器 ===== */
+.theme-color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+  justify-content: center;
+}
+
+.theme-color-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(33.333% - var(--spacing-lg) * 2 / 3);
+}
+
+.theme-color-item__circle {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-sm);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.theme-color-item--active .theme-color-item__circle {
+  transform: scale(1.1);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.3);
+}
+
+.theme-color-item__check {
+  color: white;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.theme-color-item__name {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.theme-color-item--active .theme-color-item__name {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+/* ===== Section title 多按钮 ===== */
+.section-title__actions {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+/* ===== 围度趋势 ===== */
+.measurement-item__trend {
+  display: block;
+  font-size: 20rpx;
+  margin-top: 4rpx;
+  font-weight: 500;
+}
+
+/* ===== 体重历史弹窗 ===== */
+.modal-content--tall {
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.weight-history-list {
+  flex: 1;
+  max-height: 50vh;
+}
+
+.weight-history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md) 0;
+  border-bottom: 2rpx solid var(--color-divider);
+}
+
+.weight-history-item:last-child {
+  border-bottom: none;
+}
+
+.weight-history-item__info {
+  flex: 1;
+}
+
+.weight-history-item__date {
+  display: block;
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  margin-bottom: 4rpx;
+}
+
+.weight-history-item__weight {
+  font-size: 32rpx;
+  color: var(--color-primary);
+}
+
+.weight-history-item__delete {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: rgba(255, 59, 48, 0.1);
+  border-radius: var(--radius-md);
+}
+
+.weight-history-empty {
+  text-align: center;
+  padding: var(--spacing-xl);
+}
+
+/* ===== 成就解锁动画 ===== */
+.achievement-unlock-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.achievement-unlock-overlay--show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.achievement-unlock-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: achievement-appear 0.5s ease-out;
+}
+
+@keyframes achievement-appear {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 光芒效果 */
+.achievement-unlock-rays {
+  position: absolute;
+  width: 400rpx;
+  height: 400rpx;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 215, 0, 0.3) 30deg,
+    transparent 60deg,
+    rgba(255, 215, 0, 0.3) 90deg,
+    transparent 120deg,
+    rgba(255, 215, 0, 0.3) 150deg,
+    transparent 180deg,
+    rgba(255, 215, 0, 0.3) 210deg,
+    transparent 240deg,
+    rgba(255, 215, 0, 0.3) 270deg,
+    transparent 300deg,
+    rgba(255, 215, 0, 0.3) 330deg,
+    transparent 360deg
+  );
+  border-radius: 50%;
+  animation: rays-rotate 4s linear infinite;
+}
+
+@keyframes rays-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 粒子效果 */
+.achievement-unlock-particles {
+  position: absolute;
+  width: 300rpx;
+  height: 300rpx;
+}
+
+.particle {
+  position: absolute;
+  font-size: 32rpx;
+  animation: particle-float 2s ease-out infinite;
+}
+
+.particle--1 { top: 0; left: 50%; animation-delay: 0s; }
+.particle--2 { top: 20%; right: 0; animation-delay: 0.2s; }
+.particle--3 { bottom: 20%; right: 0; animation-delay: 0.4s; }
+.particle--4 { bottom: 0; left: 50%; animation-delay: 0.6s; }
+.particle--5 { top: 20%; left: 0; animation-delay: 0.8s; }
+
+@keyframes particle-float {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-60rpx) scale(0);
+    opacity: 0;
+  }
+}
+
+.achievement-unlock-badge {
+  width: 160rpx;
+  height: 160rpx;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-lg);
+  box-shadow: 0 8rpx 32rpx rgba(255, 215, 0, 0.5);
+  animation: badge-pulse 1s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes badge-pulse {
+  0%, 100% {
+    box-shadow: 0 8rpx 32rpx rgba(255, 215, 0, 0.5);
+  }
+  50% {
+    box-shadow: 0 12rpx 48rpx rgba(255, 215, 0, 0.8);
+  }
+}
+
+.achievement-unlock-icon {
+  font-size: 80rpx;
+}
+
+.achievement-unlock-label {
+  font-size: 28rpx;
+  color: #FFD700;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.achievement-unlock-name {
+  font-size: 40rpx;
+  color: white;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.achievement-unlock-desc {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.7);
+  position: relative;
+  z-index: 1;
+}

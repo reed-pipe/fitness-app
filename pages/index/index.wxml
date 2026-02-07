@@ -1,0 +1,213 @@
+<!--
+  铁血训练 - 首页
+-->
+<view class="page">
+  <!-- 顶部问候 -->
+  <view class="header">
+    <view class="header__greeting">
+      <text class="header__title">今日训练</text>
+      <text class="header__date">{{currentDate}}</text>
+    </view>
+    <view class="header__status tag {{todayWorkout ? 'tag--success' : 'tag--default'}}">
+      {{todayWorkout ? '✓ 已完成' : '待训练'}}
+    </view>
+  </view>
+
+  <!-- 每日激励语 -->
+  <view class="quote-card card" wx:if="{{dailyQuote}}">
+    <view class="quote-card__icon">💪</view>
+    <view class="quote-card__content">
+      <text class="quote-card__text">"{{dailyQuote}}"</text>
+      <text class="quote-card__author label">—— {{dailyQuoteAuthor}}</text>
+    </view>
+  </view>
+
+  <!-- 继续未完成的训练 -->
+  <view class="continue-workout card card--elevated" wx:if="{{incompleteWorkout && !todayWorkout}}">
+    <view class="continue-workout__header">
+      <view class="continue-workout__icon">⚡</view>
+      <view class="continue-workout__info">
+        <text class="continue-workout__label">未完成的训练</text>
+        <text class="continue-workout__name">{{incompleteWorkout.name || '训练进行中'}}</text>
+        <text class="continue-workout__meta label">{{incompleteWorkout.exercises.length}} 个动作</text>
+      </view>
+    </view>
+    <view class="continue-workout__actions">
+      <button class="btn btn--primary btn--sm" catchtap="continueWorkout">继续训练</button>
+      <button class="btn btn--ghost btn--sm" catchtap="discardIncompleteWorkout">放弃</button>
+    </view>
+  </view>
+
+  <!-- 今日推荐 -->
+  <view class="today-recommend card" wx:if="{{todayRecommendation && !incompleteWorkout && !todayWorkout}}" bindtap="startRecommendation">
+    <view class="today-recommend__badge tag tag--primary">
+      {{todayRecommendation.type === 'plan' ? '📋 周计划' : todayRecommendation.type === 'rest' ? '😴 休息日' : '💡 智能推荐'}}
+    </view>
+    <view class="today-recommend__content">
+      <text class="today-recommend__title">{{todayRecommendation.title}}</text>
+      <text class="today-recommend__desc">{{todayRecommendation.desc}}</text>
+      <text class="today-recommend__reason label">{{todayRecommendation.reason}}</text>
+    </view>
+    <text class="today-recommend__action text-primary" wx:if="{{todayRecommendation.type !== 'rest'}}">开始 →</text>
+  </view>
+
+  <!-- 今日计划（作为备选，当没有推荐时显示） -->
+  <view class="today-plan card" wx:if="{{todayPlan && !todayWorkout && !todayRecommendation && !incompleteWorkout}}" bindtap="startTodayPlan">
+    <view class="today-plan__icon">📋</view>
+    <view class="today-plan__info">
+      <text class="today-plan__label">今日计划</text>
+      <text class="today-plan__name">{{todayPlan.name}}</text>
+    </view>
+    <text class="today-plan__action text-primary">开始 →</text>
+  </view>
+
+  <!-- 骨架屏加载 -->
+  <view class="skeleton-wrapper" wx:if="{{isLoading}}">
+    <view class="skeleton-card card">
+      <view class="skeleton-line skeleton-line--lg"></view>
+      <view class="skeleton-line skeleton-line--md"></view>
+      <view class="skeleton-line skeleton-line--sm"></view>
+    </view>
+    <view class="skeleton-card card">
+      <view class="skeleton-line skeleton-line--lg"></view>
+      <view class="skeleton-line skeleton-line--sm"></view>
+    </view>
+  </view>
+
+  <!-- 本周数据卡片 -->
+  <view class="stats-card card" wx:if="{{!isLoading}}">
+    <view class="stats-card__header">
+      <text class="stats-card__title">本周目标</text>
+      <text class="stats-card__badge tag tag--primary">{{weekStats.workoutCount}}/{{weeklyGoal}} 次</text>
+    </view>
+
+    <!-- 目标进度条 -->
+    <view class="goal-progress">
+      <view class="goal-progress__bar">
+        <view class="goal-progress__fill" style="width: {{goalProgress}}%"></view>
+      </view>
+      <text class="goal-progress__text label">{{goalProgress >= 100 ? '🎉 目标达成!' : '距离目标还差 ' + (weeklyGoal - weekStats.workoutCount) + ' 次'}}</text>
+    </view>
+
+    <view class="stats-card__grid">
+      <view class="stat-item">
+        <text class="stat-item__value num num--xl text-primary">{{weekStats.totalSets}}</text>
+        <text class="stat-item__label label">总组数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-item__value num num--xl">{{weekStats.totalVolume}}</text>
+        <text class="stat-item__label label">总容量 kg</text>
+      </view>
+    </view>
+
+    <!-- 部位进度（可点击交互） -->
+    <view class="muscle-progress">
+      <view class="muscle-progress__title label">训练部位 <text class="text-muted">（点击查看详情）</text></view>
+      <view class="muscle-progress__list">
+        <view
+          wx:for="{{muscleList}}"
+          wx:key="id"
+          class="muscle-chip {{item.active ? 'muscle-chip--active' : ''}} tap-scale"
+          bindtap="onMuscleClick"
+          data-muscle="{{item}}"
+          data-active="{{item.active}}"
+        >
+          {{item.name}}
+          <text class="muscle-chip__icon" wx:if="{{item.active}}">✓</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 连续训练日历 -->
+  <view class="streak-card card" wx:if="{{!isLoading && (streakDays > 0 || streakCalendar.length > 0)}}">
+    <view class="streak-card__header">
+      <view class="streak-card__title">
+        <text class="streak-card__icon">🔥</text>
+        <text class="streak-card__count num num--lg text-primary">{{streakDays}}</text>
+        <text class="streak-card__label">天连续训练</text>
+      </view>
+    </view>
+
+    <view class="streak-calendar">
+      <view
+        wx:for="{{streakCalendar}}"
+        wx:key="date"
+        class="streak-day {{item.trained ? 'streak-day--trained' : ''}} {{item.isToday ? 'streak-day--today' : ''}}"
+      >
+        <text class="streak-day__weekday">{{item.weekday}}</text>
+        <view class="streak-day__dot"></view>
+        <text class="streak-day__date label">{{item.day}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快速开始 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="section-title__text">快速开始</text>
+    </view>
+
+    <view class="template-grid">
+      <view
+        wx:for="{{templates}}"
+        wx:key="id"
+        class="template-card card"
+        bindtap="startWorkout"
+        data-template="{{item}}"
+      >
+        <view class="template-card__icon">
+          <text class="template-card__emoji">{{item.emoji || '💪'}}</text>
+        </view>
+        <text class="template-card__name">{{item.name}}</text>
+        <text class="template-card__count label">{{item.exercises.length}} 个动作</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近训练 -->
+  <view class="section" wx:if="{{recentWorkouts.length > 0}}">
+    <view class="section-title">
+      <text class="section-title__text">最近记录</text>
+      <text class="section-title__action" bindtap="goToStats">查看全部</text>
+    </view>
+
+    <view class="history-list">
+      <view
+        wx:for="{{recentWorkouts}}"
+        wx:key="id"
+        class="history-card card"
+        bindtap="viewWorkout"
+        data-id="{{item.id}}"
+      >
+        <view class="history-card__left">
+          <view class="history-card__date">
+            <text class="num num--md">{{item.dateFormatted}}</text>
+          </view>
+        </view>
+        <view class="history-card__center">
+          <text class="history-card__name">{{item.name}}</text>
+          <text class="history-card__meta label">{{item.exerciseCount}} 动作 · {{item.totalSets}} 组</text>
+        </view>
+        <view class="history-card__right">
+          <text class="num num--sm text-primary">{{item.totalVolume}}</text>
+          <text class="label">kg</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state card" wx:if="{{recentWorkouts.length === 0}}">
+    <text class="empty-state__icon">🏃</text>
+    <text class="empty-state__title">开始你的第一次训练</text>
+    <text class="empty-state__desc label">选择上方模板或点击下方按钮开始</text>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-action">
+    <button class="btn btn--primary btn--round" bindtap="startCustomWorkout">
+      + 开始训练
+    </button>
+  </view>
+</view>
